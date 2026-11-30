@@ -488,7 +488,7 @@ wheels = [
 
 [[package]]
 name = "caul"
-version = "0.13.13"
+version = "0.13.15"
 source = { editable = "." }
 dependencies = [
     { name = "caul-core" },
@@ -589,7 +589,7 @@ dev = [
 
 [[package]]
 name = "caul-core"
-version = "0.6.6"
+version = "0.6.7"
 source = { editable = "../caul-core" }
 dependencies = [
     { name = "icij-common" },

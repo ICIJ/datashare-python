@@ -25,7 +25,7 @@ wheels = [
 
 [[package]]
 name = "caul-core"
-version = "0.6.6"
+version = "0.6.7"
 source = { editable = "." }
 dependencies = [
     { name = "icij-common" },

@@ -32,10 +32,10 @@ jobs:
           version: ${{ env.ASTRAL_VERSION }}
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
-          working-directory: workers/asr-worker
+          working-directory: workers/asr/asr-worker
       - name: Upload available models
         run: |
-          cd workers/asr-worker
+          cd workers/asr/asr-worker
           uv run asr-worker models list-available > available-models.json
           gh release upload "$tag" available-models.json
         env:
@@ -59,9 +59,9 @@ jobs:
       - name: Install Python 3.12
         run: uv python install 3.12
       - name: Build
-        run: cd workers/asr-worker && uv build
+        run: cd workers/asr/asr-worker && uv build
       - name: Publish
-        run: cd workers/asr-worker && uv publish
+        run: cd workers/asr/asr-worker && uv publish
 
   publish-io-worker:
     runs-on: ubuntu-latest
@@ -89,7 +89,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           target: io-worker
-          context: ./workers/asr-worker
+          context: ./workers/asr/asr-worker
           platforms: linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
@@ -121,7 +121,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           target: cpu-worker
-          context: ./workers/asr-worker
+          context: ./workers/asr/asr-worker
           platforms: linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
@@ -153,7 +153,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           target: inference-gpu-worker
-          context: ./workers/asr-worker
+          context: ./workers/asr/asr-worker
           platforms: linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}

@@ -1,14 +1,13 @@
 from pathlib import Path
 
+import pytest
 import tomlkit
 
 from datashare_python.template import init_project
 
 
-async def test_init_project(
-    local_template_build,  # noqa: ANN001, ARG001
-    tmp_path: Path,
-) -> None:
+@pytest.mark.usefixtures("local_template_build")
+async def test_init_project(tmp_path: Path) -> None:
     # Given
     test_worker_project = "test-project"
 

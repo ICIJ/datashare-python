@@ -1,11 +1,11 @@
 #!/bin/bash
 set -e
 projects=(
-    caul
-    caul-core
     datashare-python
-    worker-template
-    workers/asr-worker
+    workers/worker-template
+    workers/asr/asr-worker
+    workers/asr/caul
+    workers/asr/caul-core
     workers/extract-worker
     workers/passport-worker
     workers/translation-worker

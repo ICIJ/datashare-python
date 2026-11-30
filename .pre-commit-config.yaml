@@ -3,16 +3,16 @@ repos:
     rev: v0.15.5
     hooks:
       - id: ruff-check
-        args: [--fix]
-        types_or: [python, pyi]
+        args: [ --fix ]
+        types_or: [ python, pyi ]
       - id: ruff-format
-        types_or: [python, pyi]
+        types_or: [ python, pyi ]
   - repo: local
     hooks:
       - id: lock-dist
         name: Rebuild uv dist lock for changed workers
         entry: scripts/lock-dist-precommit.sh
         language: system
-        files: ^(worker-template|workers/[^/]+)/pyproject\.toml$
-        exclude: ^workers/workflows-worker/
+        files: ^(workers/[^/]+)/pyproject\.toml|workers/asr/asr-worker/pyproject.toml$
+        exclude: ^workers/workflows-worker/|workers/asr/caul-core|workers/asr/caul
         pass_filenames: true

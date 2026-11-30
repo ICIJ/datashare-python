@@ -1,8 +1,10 @@
 #!/bin/bash
 set -e
 
-if [[ "$1" == "worker-template" || "$1" == "datashare-python" ]];then
+if [[ "$1" == "datashare-python" ]];then
     cd "$1"
+elif [[ "$1" == "asr-worker" ]];then
+    cd workers/asr/"$1"
 else
     cd workers/"$1"
 fi

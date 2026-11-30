@@ -534,7 +534,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "datashare-worker-template", extras = ["ml"], editable = "../worker-template" },
+    { name = "datashare-worker-template", extras = ["ml"], editable = "../workers/worker-template" },
     { name = "hatch-build", specifier = "~=0.5.0" },
     { name = "nest-asyncio", specifier = "~=1.6" },
     { name = "pre-commit", specifier = "~=4.5.1" },
@@ -550,7 +550,7 @@ dev = [
 [[package]]
 name = "datashare-worker-template"
 version = "0.1.6"
-source = { editable = "../worker-template" }
+source = { editable = "../workers/worker-template" }
 dependencies = [
     { name = "datashare-python" },
     { name = "pycountry" },

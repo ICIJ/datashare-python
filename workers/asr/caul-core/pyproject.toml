@@ -24,4 +24,4 @@ build-backend = "hatchling.build"
 packages = ["caul_core"]
 
 [tool.ruff]
-extend = "../qa/ruff.toml"
+extend = "../../../qa/ruff.toml"

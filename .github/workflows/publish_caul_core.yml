@@ -41,12 +41,12 @@ jobs:
             echo "must be run from a caul-core-* tag, got $GITHUB_REF_TYPE $GITHUB_REF_NAME" >&2
             exit 1
           fi
-          cd caul-core
+          cd workers/asr/caul-core
           uv version --frozen "${GITHUB_REF_NAME#caul-core-}"
       - name: Build
-        run: cd caul-core && uv build
+        run: cd workers/asr/caul-core && uv build
       - name: Publish
-        run: cd caul-core && uv publish
+        run: cd workers/asr/caul-core && uv publish
 
   sync-caul-core-version:
     permissions:
@@ -70,7 +70,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           version="${GITHUB_REF_NAME#caul-core-}"
-          cd caul-core
+          cd workers/asr/caul-core
           uv version --frozen "$version"
           git add pyproject.toml
           if git diff --cached --quiet; then
