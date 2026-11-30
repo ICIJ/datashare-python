@@ -31,7 +31,7 @@ class CopyTemplateHook(BuildHookInterface):
 
 
 def build_template_tarball() -> None:
-    template_dir = PACKAGE_ROOT.parent.joinpath("worker-template")
+    template_dir = PACKAGE_ROOT.parent.joinpath("workers", "worker-template")
     tar_path = PACKAGE_DIR.joinpath("worker-template.tar.gz")
     if tar_path.exists():
         os.remove(tar_path)

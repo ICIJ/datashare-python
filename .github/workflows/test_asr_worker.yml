@@ -6,7 +6,7 @@ on:
   pull_request:
     paths:
       - 'datashare-python/**'
-      - 'workers/asr-worker/**'
+      - 'workers/asr/asr-worker/**'
       - 'caul/**'
       - 'caul-core/**'
 
@@ -26,11 +26,11 @@ jobs:
           version: ${{ env.ASTRAL_VERSION }}
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
-          working-directory: workers/asr-worker
+          working-directory: workers/asr/asr-worker
       - name: Check formatting
-        run: cd workers/asr-worker && uv run --with ruff ruff check --fix .
+        run: cd workers/asr/asr-worker && uv run --with ruff ruff check --fix .
       - name: Lint test
-        run: cd workers/asr-worker && uv run --with ruff ruff format
+        run: cd workers/asr/asr-worker && uv run --with ruff ruff format
 
   test:
     runs-on: ubuntu-latest
@@ -52,14 +52,14 @@ jobs:
           version: ${{ env.ASTRAL_VERSION }}
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
-          working-directory: workers/asr-worker
+          working-directory: workers/asr/asr-worker
       - name: Install ffmpeg
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg libavcodec-dev libavformat-dev libavutil-dev
       - name: Run tests
         run: |
-          cd workers/asr-worker
+          cd workers/asr/asr-worker
           uv sync --verbose --frozen --extra preprocessing --extra inference --extra cpu --dev
           uv run --frozen python -m pytest --timeout=180 -vvv --cache-clear --show-capture=all -r A
 

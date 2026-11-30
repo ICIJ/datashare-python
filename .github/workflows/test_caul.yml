@@ -4,20 +4,20 @@ on:
   push:
     branches: [ 'main' ]
     paths:
-      - 'caul/**.py'
-      - 'caul/pyproject.toml'
-      - 'caul/uv.lock'
-      - 'caul-core/**.py'
-      - 'caul-core/pyproject.toml'
-      - 'caul-core/uv.lock'
+      - 'workers/asr/caul/**.py'
+      - 'workers/asr/caul/pyproject.toml'
+      - 'workers/asr/caul/uv.lock'
+      - 'workers/asr/caul-core/**.py'
+      - 'workers/asr/caul-core/pyproject.toml'
+      - 'workers/asr/caul-core/uv.lock'
   pull_request:
     paths:
-      - 'caul/**.py'
-      - 'caul/pyproject.toml'
-      - 'caul/uv.lock'
-      - 'caul-core/**.py'
-      - 'caul-core/pyproject.toml'
-      - 'caul-core/uv.lock'
+      - 'workers/asr/caul/**.py'
+      - 'workers/asr/caul/pyproject.toml'
+      - 'workers/asr/caul/uv.lock'
+      - 'workers/asr/caul-core/**.py'
+      - 'workers/asr/caul-core/pyproject.toml'
+      - 'workers/asr/caul-core/uv.lock'
 
 env:
   PYTHON_VERSION: 3.12
@@ -34,15 +34,15 @@ jobs:
           version: ${{ env.ASTRAL_VERSION }}
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
-          working-directory: caul
+          working-directory: workers/asr/caul
       - name: Check formatting
-        run: cd caul && uv run --with ruff ruff check --fix .
+        run: cd workers/asr/caul && uv run --with ruff ruff check --fix .
       - name: Lint test
-        run: cd caul && uv run --with ruff ruff format
+        run: cd workers/asr/caul && uv run --with ruff ruff format
       - name: Check formatting
-        run: cd caul-core && uv run --with ruff ruff check --fix .
+        run: cd workers/asr/caul-core && uv run --with ruff ruff check --fix .
       - name: Lint test
-        run: cd caul-core && uv run --with ruff ruff format
+        run: cd workers/asr/caul-core && uv run --with ruff ruff format
 
   test:
     runs-on: ubuntu-latest
@@ -54,12 +54,12 @@ jobs:
           version: ${{ env.ASTRAL_VERSION }}
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
-          working-directory: caul
+          working-directory: workers/asr/caul
       - name: Install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Run tests
         run: |
-          cd caul
+          cd workers/asr/caul
           uv run --frozen --dev --extra preprocessing --extra nemo --extra pyannote --extra fireredasr2 --extra faster-whisper --extra cpu python -m pytest -vvv --cache-clear --show-capture=all -r A tests -m "not no_ci"
 
 concurrency:

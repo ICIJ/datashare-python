@@ -60,7 +60,7 @@ artifacts = [
 package = true
 
 [tool.uv.sources]
-datashare-worker-template = { path = "../worker-template", editable = true }
+datashare-worker-template = { path = "../workers/worker-template", editable = true }
 
 [dependency-groups]
 dev = [
