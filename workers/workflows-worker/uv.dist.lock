@@ -393,7 +393,7 @@ wheels = [
 
 [[package]]
 name = "datashare-extract-worker"
-version = "0.7.20"
+version = "0.7.21"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "datashare-python" },
@@ -401,9 +401,9 @@ dependencies = [
     { name = "extract-python" },
     { name = "icij-common", extra = ["elasticsearch-8"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d2/92/bf6b5668e5137d495d13fa4a6e3c273aaf3ae64976547336267000620435/datashare_extract_worker-0.7.20.tar.gz", hash = "sha256:849b6b996f180867876ffc89ed6471b3a20c71cea3ed2a1e4ef16c583daabd90", size = 28165, upload-time = "2026-11-30T15:09:57.555Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d4/52/8375c20027d07578a16786085609e7eb986e20bd22d83a266f314b22f5eb/datashare_extract_worker-0.7.21.tar.gz", hash = "sha256:550a2262e5eac249e908a7334e8795119e77514f69a2fa9966102852f0bb124f", size = 28166, upload-time = "2026-11-30T15:23:43.323Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e5/d2/5a575dbb465e53c123a6c5c8d13809ed9994a79bc956ba447a691619b163/datashare_extract_worker-0.7.20-py3-none-any.whl", hash = "sha256:0112578c7b48a098dbc68ad3740cbf00df04333f64b3c5892f10bec1e0e653d1", size = 33319, upload-time = "2026-11-30T15:09:56.635Z" },
+    { url = "https://files.pythonhosted.org/packages/27/11/31fe0cde903f9cab98339572b40f289da499c6e7e26443ae2ae8fa28cc7c/datashare_extract_worker-0.7.21-py3-none-any.whl", hash = "sha256:c7a1ea7f09b9d9f84637fd3934e6a8dbdff7131dccbe3755b397addc132388a6", size = 33319, upload-time = "2026-11-30T15:23:44.4Z" },
 ]
 
 [[package]]
@@ -475,7 +475,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "datashare-asr-worker", specifier = "==0.12.10" },
-    { name = "datashare-extract-worker", specifier = "==0.7.20" },
+    { name = "datashare-extract-worker", specifier = "==0.7.21" },
     { name = "datashare-passport-worker", specifier = "==0.7.10" },
     { name = "datashare-python", specifier = "~=0.12.12" },
     { name = "datashare-translation-worker", specifier = "==0.12.4" },
