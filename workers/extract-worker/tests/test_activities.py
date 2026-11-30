@@ -22,7 +22,16 @@ from datashare_python.objects import (
     WorkerFile,
 )
 from datashare_python.utils import read_jsonl_as
-from extract_core import InputDoc, InputPages, OutputFormat, Pipeline, Result, Status
+from extract_core import (
+    InputDoc,
+    InputPages,
+    OutputFormat,
+    Pipeline,
+    PlaceholderBuffer,
+    Result,
+    ResultBuffer,
+    Status,
+)
 from extract_core.objects import ConversionOutput, Pages, SupportedExt
 from extract_core.objects import Error as ExtractCoreError
 from icij_common.es import ESClient, ids_query, match_all
@@ -78,6 +87,9 @@ class MockPipeline(Pipeline):
 
     @classmethod
     def _from_config(cls, config: RegistrableConfig, **extras) -> FromConfig: ...
+
+    def result_buffer(self) -> ResultBuffer:
+        return PlaceholderBuffer()
 
 
 DOC_0 = Document(
