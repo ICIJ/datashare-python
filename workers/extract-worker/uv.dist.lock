@@ -727,10 +727,10 @@ requires-dist = [
     { name = "datashare-python", specifier = "~=0.12.15" },
     { name = "elasticsearch", marker = "extra == 'cli'", specifier = "==8.19.3" },
     { name = "extract-core", specifier = "==0.14.0" },
-    { name = "extract-python", specifier = "==0.14.0" },
-    { name = "extract-python", extras = ["docling", "liteparse", "marker"], marker = "extra == 'base'", specifier = "==0.14.0" },
-    { name = "extract-python", extras = ["docling-gpu"], marker = "extra == 'docling-gpu'", specifier = "==0.14.0" },
-    { name = "extract-python", extras = ["mineru"], marker = "extra == 'mineru'", specifier = "==0.14.0" },
+    { name = "extract-python", specifier = "==0.14.1" },
+    { name = "extract-python", extras = ["docling", "liteparse", "marker"], marker = "extra == 'base'", specifier = "==0.14.1" },
+    { name = "extract-python", extras = ["docling-gpu"], marker = "extra == 'docling-gpu'", specifier = "==0.14.1" },
+    { name = "extract-python", extras = ["mineru"], marker = "extra == 'mineru'", specifier = "==0.14.1" },
     { name = "flash-attn", marker = "extra == 'flash-attn'", specifier = "==2.8.3.post1" },
     { name = "icij-common", extras = ["elasticsearch-8"], specifier = "==0.9.6" },
     { name = "opencv-python-headless", marker = "extra == 'base'", specifier = "==4.11.0.86" },
@@ -751,7 +751,7 @@ provides-extras = ["base", "cli", "cpu", "docling-gpu", "flash-attn", "gpu", "mi
 [package.metadata.requires-dev]
 dev = [
     { name = "black", specifier = ">=26.1.0" },
-    { name = "extract-python", extras = ["docling"], specifier = "==0.14.0" },
+    { name = "extract-python", extras = ["docling"], specifier = "==0.14.1" },
     { name = "nest-asyncio", specifier = ">=1.6.0" },
     { name = "peft", specifier = ">=0.18.1" },
     { name = "pre-commit", specifier = ">=4.5.1" },
@@ -1140,14 +1140,14 @@ wheels = [
 
 [[package]]
 name = "extract-python"
-version = "0.14.0"
+version = "0.14.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "extract-core", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine != 'x86_64' and extra == 'extra-24-datashare-extract-worker-base' and extra == 'extra-24-datashare-extract-worker-mineru') or (platform_machine != 'x86_64' and extra == 'extra-24-datashare-extract-worker-cpu' and extra == 'extra-24-datashare-extract-worker-gpu') or sys_platform == 'darwin' or (sys_platform != 'linux' and extra == 'extra-24-datashare-extract-worker-base' and extra == 'extra-24-datashare-extract-worker-mineru') or (sys_platform != 'linux' and extra == 'extra-24-datashare-extract-worker-cpu' and extra == 'extra-24-datashare-extract-worker-gpu')" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5d/cb/7f6b419d5055550c7e21fe5bf1f284c8d4f4f896e28a9a20ad69a961a1c4/extract_python-0.14.0.tar.gz", hash = "sha256:0a202d0bb3800d99ae57250564b0fbfb2b4b6e54964407a9c8105e13dd617782", size = 203932, upload-time = "2026-11-30T15:04:43.237Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/04/e4/72cf223f984e75e54196d7b6e68dee0ccc602768a0d1fa1bfde7d1567afd/extract_python-0.14.1.tar.gz", hash = "sha256:f7b261e7ca33ee0db859cdb5d6895020aebcd21f75cb3c58a9622b76f8c574c1", size = 203932, upload-time = "2026-11-30T16:09:57.332Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/47/eb/340214355dfa9dc3a5c8b9f88d0bb834b0c182d15ae0f6529a309b2987cc/extract_python-0.14.0-py3-none-any.whl", hash = "sha256:27a14d0466c5d14ade0d93d6e94a321ee7c08f004d46fdc2b7257a84321cf442", size = 23080, upload-time = "2026-11-30T15:04:44.104Z" },
+    { url = "https://files.pythonhosted.org/packages/e5/81/0675bfd0b04ad02dccc7bcbc6832d47ea13dab9cba3f705fe9e3a7316cf8/extract_python-0.14.1-py3-none-any.whl", hash = "sha256:4ce5295c07e64221a8d6eefac0a2d4ba6b6941d58416a4aa3027de370972d1db", size = 23091, upload-time = "2026-11-30T16:09:56.368Z" },
 ]
 
 [package.optional-dependencies]
