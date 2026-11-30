@@ -393,16 +393,17 @@ wheels = [
 
 [[package]]
 name = "datashare-extract-worker"
-version = "0.7.18"
+version = "0.7.20"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "datashare-python" },
     { name = "extract-core" },
+    { name = "extract-python" },
     { name = "icij-common", extra = ["elasticsearch-8"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7b/d6/c78109674c9e75534debadbfb83e1e99c44a8309e34830cb2c180887cd48/datashare_extract_worker-0.7.18.tar.gz", hash = "sha256:5ff8cffd85d9fb6b96cdc87755b72bc61c7d82eaf73827f579ee4d1248135909", size = 28029, upload-time = "2026-11-23T15:12:29.49Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d2/92/bf6b5668e5137d495d13fa4a6e3c273aaf3ae64976547336267000620435/datashare_extract_worker-0.7.20.tar.gz", hash = "sha256:849b6b996f180867876ffc89ed6471b3a20c71cea3ed2a1e4ef16c583daabd90", size = 28165, upload-time = "2026-11-30T15:09:57.555Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/08/c7/c9f2d2c9f1569fb5c2166bcad25a7b9f8243f3b0a37695f548be01b474e7/datashare_extract_worker-0.7.18-py3-none-any.whl", hash = "sha256:be34b60d8cdfd54e8480c307d6ab379f419648c9bcff261de199eddd0fa7c525", size = 33278, upload-time = "2026-11-23T15:12:28.51Z" },
+    { url = "https://files.pythonhosted.org/packages/e5/d2/5a575dbb465e53c123a6c5c8d13809ed9994a79bc956ba447a691619b163/datashare_extract_worker-0.7.20-py3-none-any.whl", hash = "sha256:0112578c7b48a098dbc68ad3740cbf00df04333f64b3c5892f10bec1e0e653d1", size = 33319, upload-time = "2026-11-30T15:09:56.635Z" },
 ]
 
 [[package]]
@@ -474,7 +475,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "datashare-asr-worker", specifier = "==0.12.10" },
-    { name = "datashare-extract-worker", specifier = "==0.7.18" },
+    { name = "datashare-extract-worker", specifier = "==0.7.20" },
     { name = "datashare-passport-worker", specifier = "==0.7.10" },
     { name = "datashare-python", specifier = "~=0.12.12" },
     { name = "datashare-translation-worker", specifier = "==0.12.4" },
@@ -581,17 +582,30 @@ async = [
 
 [[package]]
 name = "extract-core"
-version = "0.13.3"
+version = "0.14.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "docling-slim" },
     { name = "icij-common" },
     { name = "pydantic" },
     { name = "pydantic-extra-types", extra = ["pycountry"] },
+    { name = "pympler" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d1/5a/d17eb26873d76130d87dc6e47e2b45249a1ee94da033d7f1360d36d6f2f7/extract_core-0.13.3.tar.gz", hash = "sha256:740b5434a21bae32956cef83aadd98bf58baf4507183528246859f72071819de", size = 42536, upload-time = "2026-11-23T14:19:44.771Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0b/fd/2d087e6e1fd9cb5b73ac76c5838791cde6e93ac2611ab701fbb5fc98592f/extract_core-0.14.0.tar.gz", hash = "sha256:80eedd0e381a93e12476e015bc0ab9c7452847a1e6b600865dbfe151cd536c5e", size = 43540, upload-time = "2026-11-30T15:03:02.249Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3e/f9/a8c5d9b76e7fcd20b26baf49b5bc5a0f93e429cc690ac43be1704dd04b93/extract_core-0.13.3-py3-none-any.whl", hash = "sha256:8506e3a0740ea6f9226eabf6b85b618732584cfa353c41f149ab054cc213558a", size = 51761, upload-time = "2026-11-23T14:19:43.703Z" },
+    { url = "https://files.pythonhosted.org/packages/b6/24/2957e78c2d142b8cebd6f94c6a0fe2c31001c154f944270ca07ef1c3ec84/extract_core-0.14.0-py3-none-any.whl", hash = "sha256:1ceaf4724b43134dbc17f5e55d6b784480647406ad9afb2141984f98a16b4cd6", size = 52979, upload-time = "2026-11-30T15:03:03.007Z" },
+]
+
+[[package]]
+name = "extract-python"
+version = "0.14.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "extract-core" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5d/cb/7f6b419d5055550c7e21fe5bf1f284c8d4f4f896e28a9a20ad69a961a1c4/extract_python-0.14.0.tar.gz", hash = "sha256:0a202d0bb3800d99ae57250564b0fbfb2b4b6e54964407a9c8105e13dd617782", size = 203932, upload-time = "2026-11-30T15:04:43.237Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/47/eb/340214355dfa9dc3a5c8b9f88d0bb834b0c182d15ae0f6529a309b2987cc/extract_python-0.14.0-py3-none-any.whl", hash = "sha256:27a14d0466c5d14ade0d93d6e94a321ee7c08f004d46fdc2b7257a84321cf442", size = 23080, upload-time = "2026-11-30T15:04:44.104Z" },
 ]
 
 [[package]]
@@ -1581,6 +1595,18 @@ wheels = [
 ]
 
 [[package]]
+name = "pympler"
+version = "1.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pywin32", marker = "sys_platform == 'win32'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/dd/37/c384631908029676d8e7213dd956bb686af303a80db7afbc9be36bc49495/pympler-1.1.tar.gz", hash = "sha256:1eaa867cb8992c218430f1708fdaccda53df064144d1c5656b1e6f1ee6000424", size = 179954, upload-time = "2024-06-28T19:56:06.563Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/79/4f/a6a2e2b202d7fd97eadfe90979845b8706676b41cbd3b42ba75adf329d1f/Pympler-1.1-py3-none-any.whl", hash = "sha256:5b223d6027d0619584116a0cbc28e8d2e378f7a79c1e5e024f9ff3b673c58506", size = 165766, upload-time = "2024-06-28T19:56:05.087Z" },
+]
+
+[[package]]
 name = "python-dateutil"
 version = "2.9.0.post0"
 source = { registry = "https://pypi.org/simple" }
@@ -1608,6 +1634,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/f7/ff/3cc9165fd44106973cd7ac9facb674a65ed853494592541d339bdc9a30eb/python_json_logger-4.1.0.tar.gz", hash = "sha256:b396b9e3ed782b09ff9d6e4f1683d46c83ad0d35d2e407c09a9ebbf038f88195", size = 17573, upload-time = "2026-03-29T04:39:56.805Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/27/be/0631a861af4d1c875f096c07d34e9a63639560a717130e7a87cbc82b7e3f/python_json_logger-4.1.0-py3-none-any.whl", hash = "sha256:132994765cf75bf44554be9aa49b06ef2345d23661a96720262716438141b6b2", size = 15021, upload-time = "2026-03-29T04:39:55.266Z" },
+]
+
+[[package]]
+name = "pywin32"
+version = "312"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2d/41/12fbfd7f36ed2146d8bc9de96c2741296bf0d490b98508496cff322e274c/pywin32-312-cp313-cp313-win32.whl", hash = "sha256:7a27df850933d16a8eabfbaeb73d52b273e2da667f80d70b01a89d1f6828d02c", size = 6370184, upload-time = "2026-06-04T07:49:36.253Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/db/36a78e3403099d31d9746d13fdcde5accc43c1155f375a34d15983a479a7/pywin32-312-cp313-cp313-win_amd64.whl", hash = "sha256:c53e878d15a1c44788082bfe712a905433473aa38f86375b7cf8b45e3acbaaf9", size = 6914298, upload-time = "2026-06-04T07:49:38.876Z" },
+    { url = "https://files.pythonhosted.org/packages/84/37/c1697194092b76de9ed47ca124323f02c57ffc8a45c06f88a3d5acaf01eb/pywin32-312-cp313-cp313-win_arm64.whl", hash = "sha256:59aba5d5940842075343a5ddc6b11f1cdf0d1567fe745290359dfbcc7c2eb831", size = 6727640, upload-time = "2026-06-04T07:49:41.083Z" },
+    { url = "https://files.pythonhosted.org/packages/fc/2b/1f3cded5822fd49c02f40544cbb5f58c7cfd6b1694869fd476cb6170ee97/pywin32-312-cp314-cp314-win32.whl", hash = "sha256:a77a90fbb6881238d2ca9c6fd797b25817f3768fe78d214a90137ff055a75f5b", size = 6468928, upload-time = "2026-06-04T07:49:43.188Z" },
+    { url = "https://files.pythonhosted.org/packages/21/82/3bf86d2e2808902013132e1ce905a7da0da53790f3836c64bf44d55e24f3/pywin32-312-cp314-cp314-win_amd64.whl", hash = "sha256:a4dd3a848290ef724347b19f301045831d8e802fa4464f491b98b1e0a081432e", size = 7024157, upload-time = "2026-06-04T07:49:45.34Z" },
+    { url = "https://files.pythonhosted.org/packages/a4/0e/73f6d6800b4f27655abd9e9f6aaeaefcddb2b946e4674efa2bab184a7f7b/pywin32-312-cp314-cp314-win_arm64.whl", hash = "sha256:9fce94568364e0155e6dfb781ac5d95903be8baf28670632beab1b523f300daa", size = 6839598, upload-time = "2026-06-04T07:49:47.613Z" },
 ]
 
 [[package]]
