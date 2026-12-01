@@ -408,7 +408,7 @@ wheels = [
 
 [[package]]
 name = "datashare-passport-worker"
-version = "0.8.0"
+version = "0.8.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "datashare-python" },
@@ -416,9 +416,9 @@ dependencies = [
     { name = "icij-passport-core" },
     { name = "liteparse" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/95/e9/9a434bb189bd7a91b863c224561ef774f7709d4e55ecd74855eeae3e1f8c/datashare_passport_worker-0.8.0.tar.gz", hash = "sha256:a9a52a327b429d7b6d128f55ac0658c2e7a41e1a570fdd6961dc57d00d029053", size = 18772, upload-time = "2026-12-01T10:33:13.444Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/06/d4/dc306ce800b17d057ac935910631ab9267649033df15ddef1585a2876091/datashare_passport_worker-0.8.1.tar.gz", hash = "sha256:33cb1c58255e73dc024308d9976b0c0f0f1b9b28a6439c2633a7892ca387d481", size = 18781, upload-time = "2026-12-01T17:16:15.312Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c1/a7/4690c32e54ac86012324346ce93c361f8a56be65114e0708a85b877b45fa/datashare_passport_worker-0.8.0-py3-none-any.whl", hash = "sha256:5e5bc0f12af4e8c93fd124aed1f0b2c1eefec68be479c1136da26a95256e1236", size = 24927, upload-time = "2026-12-01T10:33:12.624Z" },
+    { url = "https://files.pythonhosted.org/packages/c0/89/f140ecaebeaa93efffee3b2bea19d4233a5a1246aa329b9ef404a9a55fa7/datashare_passport_worker-0.8.1-py3-none-any.whl", hash = "sha256:9ee452d82f3334e32f0eb30fb8dcacb9877e37e62e3649a3bdea39f7d0968205", size = 24954, upload-time = "2026-12-01T17:16:14.507Z" },
 ]
 
 [[package]]
@@ -476,7 +476,7 @@ dependencies = [
 requires-dist = [
     { name = "datashare-asr-worker", specifier = "==0.12.10" },
     { name = "datashare-extract-worker", specifier = "==0.7.21" },
-    { name = "datashare-passport-worker", specifier = "==0.8.0" },
+    { name = "datashare-passport-worker", specifier = "==0.8.1" },
     { name = "datashare-python", specifier = "~=0.12.12" },
     { name = "datashare-translation-worker", specifier = "==0.12.4" },
 ]
@@ -826,15 +826,15 @@ elasticsearch-8 = [
 
 [[package]]
 name = "icij-passport-core"
-version = "0.11.14"
+version = "0.11.15"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiostream" },
     { name = "icij-common" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bc/12/a889e5c0671eba0954f76f155bd1e0a0a2fe5521fa08cb49c9896a4330b9/icij_passport_core-0.11.14.tar.gz", hash = "sha256:2ef0187badf5b4adefec71de0d4a23e5564d756f2df1c98cb7811af07aa0cf96", size = 14490741, upload-time = "2026-11-23T12:26:53.793Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ec/8f/63db74faa85656a3fb060f18baf078c900dfdea7c6a02d3394daee470915/icij_passport_core-0.11.15.tar.gz", hash = "sha256:2dd140a7be30ef0312d6ae74a6ceb98c7a31254b19304acb2681c35002fb9d66", size = 14491268, upload-time = "2026-12-01T17:14:32.536Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/32/56/de5399fdd5dec4c11ce61fa8b9322e9de7f52eaa4756122ac22299c781de/icij_passport_core-0.11.14-py3-none-any.whl", hash = "sha256:5918b9eacd21abd937df083ac76cc7ec1ecf07327212856667e6797dea5ae2ba", size = 10959255, upload-time = "2026-11-23T12:26:51.824Z" },
+    { url = "https://files.pythonhosted.org/packages/6d/1c/cef4379a2358221a1d5b4eb5db98793816d54b11025def93ef47fa7185ca/icij_passport_core-0.11.15-py3-none-any.whl", hash = "sha256:eed07f619d95d020d4ba76e7a4b2a68291b9eac9c67752b8bebe56e33c00b826", size = 10959539, upload-time = "2026-12-01T17:14:29.589Z" },
 ]
 
 [[package]]
