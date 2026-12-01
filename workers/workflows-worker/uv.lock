@@ -408,7 +408,7 @@ wheels = [
 
 [[package]]
 name = "datashare-passport-worker"
-version = "0.7.10"
+version = "0.7.11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "datashare-python" },
@@ -416,9 +416,9 @@ dependencies = [
     { name = "icij-passport-core" },
     { name = "liteparse" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7a/79/f3ae4d9c045238c959c3c2ca5d91feb92c0d01c83435617e0ed15fb54bc1/datashare_passport_worker-0.7.10.tar.gz", hash = "sha256:0730183cd2a10d976f15b176d453f3c6512fb45b0eac7088f6d6e6fc20105855", size = 18789, upload-time = "2026-11-23T13:07:03.186Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/71/31/684fa6a3e8178d0819ee256882c3f1410040fd66c0993228105e39f3ee5d/datashare_passport_worker-0.7.11.tar.gz", hash = "sha256:a8e824c71d6022860659315e7b087d4248623fbbdc4bb61447b94060206be937", size = 18779, upload-time = "2026-12-01T10:32:34.079Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/99/37/eb77b051e9496ce56a7559af0d38754784e9a64bf7123f82ca2b2b644db9/datashare_passport_worker-0.7.10-py3-none-any.whl", hash = "sha256:be527c5dd3d71e1ba955b7d4431f17f3b93e800c63037bdce5c75ffb4abf628d", size = 24953, upload-time = "2026-11-23T13:07:02.449Z" },
+    { url = "https://files.pythonhosted.org/packages/40/90/12a4e3d44cfcfbab579786c10f84a2482dcdd31dbf943318718522beec85/datashare_passport_worker-0.7.11-py3-none-any.whl", hash = "sha256:449bacfc49b25d74817dd7e40b4738ba655599db0f8f06e65e672e69d6e66bff", size = 24937, upload-time = "2026-12-01T10:32:34.76Z" },
 ]
 
 [[package]]
@@ -476,7 +476,7 @@ dependencies = [
 requires-dist = [
     { name = "datashare-asr-worker", specifier = "==0.12.10" },
     { name = "datashare-extract-worker", specifier = "==0.7.21" },
-    { name = "datashare-passport-worker", specifier = "==0.7.10" },
+    { name = "datashare-passport-worker", specifier = "==0.7.11" },
     { name = "datashare-python", specifier = "~=0.12.12" },
     { name = "datashare-translation-worker", specifier = "==0.12.4" },
 ]
