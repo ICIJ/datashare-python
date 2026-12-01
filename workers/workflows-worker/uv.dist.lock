@@ -408,7 +408,7 @@ wheels = [
 
 [[package]]
 name = "datashare-passport-worker"
-version = "0.7.11"
+version = "0.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "datashare-python" },
@@ -416,9 +416,9 @@ dependencies = [
     { name = "icij-passport-core" },
     { name = "liteparse" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/71/31/684fa6a3e8178d0819ee256882c3f1410040fd66c0993228105e39f3ee5d/datashare_passport_worker-0.7.11.tar.gz", hash = "sha256:a8e824c71d6022860659315e7b087d4248623fbbdc4bb61447b94060206be937", size = 18779, upload-time = "2026-12-01T10:32:34.079Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/95/e9/9a434bb189bd7a91b863c224561ef774f7709d4e55ecd74855eeae3e1f8c/datashare_passport_worker-0.8.0.tar.gz", hash = "sha256:a9a52a327b429d7b6d128f55ac0658c2e7a41e1a570fdd6961dc57d00d029053", size = 18772, upload-time = "2026-12-01T10:33:13.444Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/40/90/12a4e3d44cfcfbab579786c10f84a2482dcdd31dbf943318718522beec85/datashare_passport_worker-0.7.11-py3-none-any.whl", hash = "sha256:449bacfc49b25d74817dd7e40b4738ba655599db0f8f06e65e672e69d6e66bff", size = 24937, upload-time = "2026-12-01T10:32:34.76Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/a7/4690c32e54ac86012324346ce93c361f8a56be65114e0708a85b877b45fa/datashare_passport_worker-0.8.0-py3-none-any.whl", hash = "sha256:5e5bc0f12af4e8c93fd124aed1f0b2c1eefec68be479c1136da26a95256e1236", size = 24927, upload-time = "2026-12-01T10:33:12.624Z" },
 ]
 
 [[package]]
@@ -476,7 +476,7 @@ dependencies = [
 requires-dist = [
     { name = "datashare-asr-worker", specifier = "==0.12.10" },
     { name = "datashare-extract-worker", specifier = "==0.7.21" },
-    { name = "datashare-passport-worker", specifier = "==0.7.11" },
+    { name = "datashare-passport-worker", specifier = "==0.8.0" },
     { name = "datashare-python", specifier = "~=0.12.12" },
     { name = "datashare-translation-worker", specifier = "==0.12.4" },
 ]
