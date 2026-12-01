@@ -5,7 +5,6 @@ from io import StringIO
 from pathlib import Path
 from typing import Any, Never
 
-import pandas as pd
 from aiofile import async_open
 from datashare_python.exceptions import ArtifactNotFound
 from datashare_python.objects import Document, WorkerPaths
@@ -55,11 +54,13 @@ async def export_as_csv(
     paths: WorkerPaths,
     progress: RawAsyncProgressHandler | None = None,
 ) -> AsyncIterable[str]:
+    import pandas as pd
+
     out = StringIO()
     logger.info("reading passports from the artifact dir...")
     records_by_project = defaultdict(list)
     async for doc, passports in _read_passport_artifacts(paths, docs, progress):
-        passports = Passports.model_validate_json(passports)  # noqa: PLW2901
+        passports = Passports.model_validate_json(passports)
         for r in _record_from_passports(doc, passports):
             records_by_project[r["project"]].append((doc, r))
     logger.info("adding urls to passports data...")
