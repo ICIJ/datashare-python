@@ -54,13 +54,13 @@ async def export_as_csv(
     paths: WorkerPaths,
     progress: RawAsyncProgressHandler | None = None,
 ) -> AsyncIterable[str]:
-    import pandas as pd
+    import pandas as pd  # noqa: PLC0415
 
     out = StringIO()
     logger.info("reading passports from the artifact dir...")
     records_by_project = defaultdict(list)
     async for doc, passports in _read_passport_artifacts(paths, docs, progress):
-        passports = Passports.model_validate_json(passports)
+        passports = Passports.model_validate_json(passports)  # noqa: PLW2901
         for r in _record_from_passports(doc, passports):
             records_by_project[r["project"]].append((doc, r))
     logger.info("adding urls to passports data...")
