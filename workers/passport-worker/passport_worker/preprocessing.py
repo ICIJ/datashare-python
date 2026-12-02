@@ -31,6 +31,7 @@ from passport_service.exceptions import (
     UnsupportedDocExtension,
 )
 from passport_service.utils import run_with_concurrency
+from PIL import ImageFile
 
 from passport_worker.config import GotenbergPDFConverterConfig, PDFConverterType
 from passport_worker.constants import pil_supported_extensions
@@ -77,6 +78,21 @@ class DefaultImagePreprocessor(ImagePreprocessor):
         if config is None:
             config = DefaultImagePreprocessorConfig()
         self._config = config
+        self._previous_truncation: bool | None = None
+
+    def __enter__(self) -> Self:
+        self._previous_truncation = ImageFile.LOAD_TRUNCATED_IMAGES
+        ImageFile.LOAD_TRUNCATED_IMAGES = True
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        if self._previous_truncation is not None:
+            ImageFile.LOAD_TRUNCATED_IMAGES = self._previous_truncation
 
     def __call__(
         self, image_path: Path, *, output_dir: Path, force_reprocessing: bool

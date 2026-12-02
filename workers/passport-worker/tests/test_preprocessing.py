@@ -29,7 +29,7 @@ from passport_worker.preprocessing import (
     preprocess_images_act,
     preprocess_pdfs_act,
 )
-from tests import DOCS_PATH
+from tests import DOCS_PATH, TEST_RESOURCE_PATH
 from tests.conftest import (
     DS_FILE_0,
     DS_FILE_1,
@@ -404,3 +404,21 @@ async def test_is_valid_pdf(filename: str, *, expected_is_valid: bool) -> None:
     is_valid = await is_valid_pdf(DOCS_PATH / filename)
     # Then
     assert is_valid == expected_is_valid
+
+
+def test_default_processor_should_process_truncated_image(tmpdir: Path) -> None:
+    # Given
+    output_dir = Path(tmpdir)
+    processor = DefaultImagePreprocessor()
+    im_path = TEST_RESOURCE_PATH / "truncated_image.png"
+    # When
+    expected_msg = "broken data stream when reading image file"
+    with pytest.raises(OSError) as ctx:  # noqa: PT011
+        processor(im_path, output_dir=output_dir, force_reprocessing=True)
+    # Then
+    assert ctx.value.args[0] == expected_msg
+    # When
+    with processor:
+        paths = processor(im_path, output_dir=output_dir, force_reprocessing=True)
+    # Then
+    assert len(paths) == 1
