@@ -325,10 +325,10 @@ dev = [
 requires-dist = [
     { name = "datashare-python", specifier = "~=0.12.12" },
     { name = "icij-common", extras = ["elasticsearch-8"], specifier = "~=0.9.3" },
-    { name = "icij-passport-core", specifier = "==0.11.15" },
-    { name = "icij-passport-core", extras = ["cpu", "inference"], marker = "extra == 'inference-cpu'", specifier = "==0.11.15" },
-    { name = "icij-passport-core", extras = ["gpu", "inference"], marker = "extra == 'inference-gpu'", specifier = "==0.11.15" },
-    { name = "icij-passport-core", extras = ["preprocessing"], marker = "extra == 'preprocessing'", specifier = "==0.11.15" },
+    { name = "icij-passport-core", specifier = "==0.11.16" },
+    { name = "icij-passport-core", extras = ["cpu", "inference"], marker = "extra == 'inference-cpu'", specifier = "==0.11.16" },
+    { name = "icij-passport-core", extras = ["gpu", "inference"], marker = "extra == 'inference-gpu'", specifier = "==0.11.16" },
+    { name = "icij-passport-core", extras = ["preprocessing"], marker = "extra == 'preprocessing'", specifier = "==0.11.16" },
     { name = "liteparse", specifier = "==2.19.0" },
     { name = "pandas", marker = "extra == 'preprocessing'", specifier = "~=3.0" },
 ]
@@ -535,15 +535,15 @@ elasticsearch-8 = [
 
 [[package]]
 name = "icij-passport-core"
-version = "0.11.15"
+version = "0.11.16"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiostream" },
     { name = "icij-common" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ec/8f/63db74faa85656a3fb060f18baf078c900dfdea7c6a02d3394daee470915/icij_passport_core-0.11.15.tar.gz", hash = "sha256:2dd140a7be30ef0312d6ae74a6ceb98c7a31254b19304acb2681c35002fb9d66", size = 14491268, upload-time = "2026-12-01T17:14:32.536Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/49/2f/dba357b40a32fe5ab0c2758ad53ec93490e08a1604a1b5b274dbe033696d/icij_passport_core-0.11.16.tar.gz", hash = "sha256:bb4aaa7931ed7f72f89cbe994175271264bec437bf47dbeb4cffe67cadbadafb", size = 14491498, upload-time = "2026-12-02T12:25:07.961Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6d/1c/cef4379a2358221a1d5b4eb5db98793816d54b11025def93ef47fa7185ca/icij_passport_core-0.11.15-py3-none-any.whl", hash = "sha256:eed07f619d95d020d4ba76e7a4b2a68291b9eac9c67752b8bebe56e33c00b826", size = 10959539, upload-time = "2026-12-01T17:14:29.589Z" },
+    { url = "https://files.pythonhosted.org/packages/0f/88/d028131c07e31083476588a3f31f5c0139ed1e6bb7f7a3122dd101eb32cc/icij_passport_core-0.11.16-py3-none-any.whl", hash = "sha256:1a9f62b2d6bbefff32f093ee31fb00bea7c034e059e2e33442f83f0476a118fb", size = 10959668, upload-time = "2026-12-02T12:25:05.459Z" },
 ]
 
 [package.optional-dependencies]
