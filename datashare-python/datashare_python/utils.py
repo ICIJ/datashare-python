@@ -564,6 +564,8 @@ def artifact_lock(
             )
             raise TimeoutError(msg)
     finally:
+        with contextlib.suppress(OSError):
+            os.close(fd)
         if acquired:
             lock_path.unlink(missing_ok=True)
 

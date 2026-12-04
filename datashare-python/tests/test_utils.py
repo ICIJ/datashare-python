@@ -331,7 +331,7 @@ def _acquire_lock(artifact_dir: Path, timeout_ms: int) -> str:
         return "acquired"
 
 
-def test_artifact_lock_file(tmp_path: Path) -> None:
+def test_artifact_lock_file(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
     # Given
     timeout_ms = 100
     artifact_dir = Path(tmp_path)
