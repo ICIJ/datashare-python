@@ -323,7 +323,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "datashare-python", specifier = "~=0.12.16" },
+    { name = "datashare-python", specifier = "~=0.12.17" },
     { name = "icij-common", extras = ["elasticsearch-8"], specifier = "~=0.9.3" },
     { name = "icij-passport-core", specifier = "==0.11.16" },
     { name = "icij-passport-core", extras = ["cpu", "inference"], marker = "extra == 'inference-cpu'", specifier = "==0.11.16" },
@@ -345,7 +345,7 @@ dev = [
 
 [[package]]
 name = "datashare-python"
-version = "0.12.16"
+version = "0.12.17"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiofile" },
@@ -362,9 +362,9 @@ dependencies = [
     { name = "tomlkit" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/3a/81/14c0fe17f3892dc633713bb434fd4cf0d931ad44a52f7f451594193f3a57/datashare_python-0.12.16.tar.gz", hash = "sha256:a13ef6dab5221f2d9bf2dca52f9750a385d309868642b15198d120bc514ab18e", size = 315688, upload-time = "2026-12-04T11:34:35.757Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0f/f8/8c2b5986d662e100e293e6357d6846a0a7af9ed8b7a59e05eb08ed9bfa05/datashare_python-0.12.17.tar.gz", hash = "sha256:d38007b76408829955b2d0a4533374323f2310d337ff750ae9bb774e99ce8a21", size = 315726, upload-time = "2026-12-04T13:32:50.587Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/22/42/9e622ca2c0a556e827af190a3a5925daf55deed068b3af9f11b525e413ef/datashare_python-0.12.16-py3-none-any.whl", hash = "sha256:0066e733fc4d0ab8079148fc1b9b45d5f716c8a5aff4a539404de5d074002044", size = 321420, upload-time = "2026-12-04T11:34:37.072Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/c9/3bd808360f4d5882c75177f35c2edfd9425f2c75ce987bc1fed3c6a959e9/datashare_python-0.12.17-py3-none-any.whl", hash = "sha256:93375d4ad4886472fc88e023a122027ebcf6ee8f876df329b0b84a79e4b4e77d", size = 321452, upload-time = "2026-12-04T13:32:49.504Z" },
 ]
 
 [[package]]
