@@ -11,7 +11,7 @@ requires-python = ">=3.13.0, <3.15"
 dependencies = [
   "datashare-asr-worker==0.12.11",
   "datashare-extract-worker==0.7.21",
-  "datashare-python~=0.12.16",
+  "datashare-python~=0.12.17",
   "datashare-passport-worker==0.8.3",
   "datashare-translation-worker==0.12.4",
 ]
