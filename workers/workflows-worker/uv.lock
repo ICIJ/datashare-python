@@ -380,15 +380,15 @@ wheels = [
 
 [[package]]
 name = "datashare-asr-worker"
-version = "0.12.10"
+version = "0.12.11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "caul-core" },
     { name = "datashare-python" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b3/e4/5ed91eca0a6bce34c697452b204c2581748d37a7a5247f021a7c51c34704/datashare_asr_worker-0.12.10.tar.gz", hash = "sha256:b5c55b7516a6ac9efac467f31fa928d961974786c67c2ae2c857c9ce1ddf3a7e", size = 13201, upload-time = "2026-11-23T12:00:32.326Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/da/2d/812df7253701b9c822def099ee7ba4daeed097404a98fd672c5aea2ef683/datashare_asr_worker-0.12.11.tar.gz", hash = "sha256:4aa425addb3777567245823d7f48b66a7985f1bceada3d0fcddcda73c48266fc", size = 13201, upload-time = "2026-12-04T11:37:58.973Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/71/61/ba288911c98660c15e8bace1122c7a96cc7405f0bac67841e16e4faa6945/datashare_asr_worker-0.12.10-py3-none-any.whl", hash = "sha256:d1d686787dd7c723cda1609bd2dc254878a48a1c48ebbc7191609a15d38f95c6", size = 18472, upload-time = "2026-11-23T12:00:31.34Z" },
+    { url = "https://files.pythonhosted.org/packages/9a/17/d9cef099be1ffe138d1a0d6bf585f0c3070ce00f0bebecce9b8908261cce/datashare_asr_worker-0.12.11-py3-none-any.whl", hash = "sha256:9b24b2df325ea377ba7d5d4e4ececfb05cbc776dd53d429d4ea09ce4b393f2f2", size = 18470, upload-time = "2026-12-04T11:37:59.685Z" },
 ]
 
 [[package]]
@@ -474,7 +474,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "datashare-asr-worker", specifier = "==0.12.10" },
+    { name = "datashare-asr-worker", specifier = "==0.12.11" },
     { name = "datashare-extract-worker", specifier = "==0.7.21" },
     { name = "datashare-passport-worker", specifier = "==0.8.3" },
     { name = "datashare-python", specifier = "~=0.12.16" },
