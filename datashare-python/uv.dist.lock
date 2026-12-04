@@ -482,7 +482,7 @@ wheels = [
 
 [[package]]
 name = "datashare-python"
-version = "0.12.15"
+version = "0.12.16"
 source = { editable = "." }
 dependencies = [
     { name = "aiofile" },
@@ -534,7 +534,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "datashare-worker-template", extras = ["ml"], editable = "../worker-template" },
+    { name = "datashare-worker-template", extras = ["ml"], editable = "../workers/worker-template" },
     { name = "hatch-build", specifier = "~=0.5.0" },
     { name = "nest-asyncio", specifier = "~=1.6" },
     { name = "pre-commit", specifier = "~=4.5.1" },
@@ -550,7 +550,7 @@ dev = [
 [[package]]
 name = "datashare-worker-template"
 version = "0.1.6"
-source = { editable = "../worker-template" }
+source = { editable = "../workers/worker-template" }
 dependencies = [
     { name = "datashare-python" },
     { name = "pycountry" },
@@ -566,7 +566,7 @@ ml = [
 
 [package.metadata]
 requires-dist = [
-    { name = "datashare-python", specifier = "~=0.12.14" },
+    { name = "datashare-python", specifier = "~=0.12.16" },
     { name = "pycountry", specifier = "~=26.2.16" },
     { name = "sentencepiece", marker = "extra == 'ml'", specifier = "~=0.2.1" },
     { name = "torch", marker = "extra == 'ml'", specifier = "~=2.9", index = "https://download.pytorch.org/whl/cpu" },

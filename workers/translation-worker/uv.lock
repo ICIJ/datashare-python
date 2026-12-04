@@ -409,7 +409,7 @@ wheels = [
 
 [[package]]
 name = "datashare-python"
-version = "0.12.15"
+version = "0.12.16"
 source = { editable = "../../datashare-python" }
 dependencies = [
     { name = "aiofile" },

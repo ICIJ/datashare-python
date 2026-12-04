@@ -394,7 +394,7 @@ wheels = [
 
 [[package]]
 name = "datashare-python"
-version = "0.12.15"
+version = "0.12.16"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiofile" },
@@ -411,9 +411,9 @@ dependencies = [
     { name = "tomlkit" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7c/21/851747f79ce0d9fd4353215e6385f2451d363e17bab88627d1147fe68867/datashare_python-0.12.15.tar.gz", hash = "sha256:a089675b5ed9c676c9570461ca63a549464c3e41ff2d89706aa3175fd6430ac4", size = 304563, upload-time = "2026-11-23T11:03:27.449Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3a/81/14c0fe17f3892dc633713bb434fd4cf0d931ad44a52f7f451594193f3a57/datashare_python-0.12.16.tar.gz", hash = "sha256:a13ef6dab5221f2d9bf2dca52f9750a385d309868642b15198d120bc514ab18e", size = 315688, upload-time = "2026-12-04T11:34:35.757Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/75/8e/7c69427e354f3e25f0d8e03d7c4aa9c37ea8727a8adc99e8271985bf1fda/datashare_python-0.12.15-py3-none-any.whl", hash = "sha256:f404229f7bb60de48aa8f2b2e1326bd926dac08645dc5440bd5551a733827efb", size = 310585, upload-time = "2026-11-23T11:03:26.429Z" },
+    { url = "https://files.pythonhosted.org/packages/22/42/9e622ca2c0a556e827af190a3a5925daf55deed068b3af9f11b525e413ef/datashare_python-0.12.16-py3-none-any.whl", hash = "sha256:0066e733fc4d0ab8079148fc1b9b45d5f716c8a5aff4a539404de5d074002044", size = 321420, upload-time = "2026-12-04T11:34:37.072Z" },
 ]
 
 [[package]]
@@ -449,7 +449,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "datashare-python", specifier = "~=0.12.14" },
+    { name = "datashare-python", specifier = "~=0.12.16" },
     { name = "pycountry", specifier = "~=26.2.16" },
     { name = "sentencepiece", marker = "extra == 'ml'", specifier = "~=0.2.1" },
     { name = "torch", marker = "extra == 'ml'", specifier = "~=2.9", index = "https://download.pytorch.org/whl/cpu" },
