@@ -54,7 +54,7 @@ from datashare_python.types_ import (
 )
 
 from .constants import MANIFEST_JSON, METADATA_JSON
-from .exceptions import ArtifactNotFound, ManifestNotFound
+from .exceptions import ArtifactNotFound, InvalidManifest, ManifestNotFound
 from .mimetypes_ import types_map
 from .objects import (
     ArtifactType,
@@ -487,7 +487,10 @@ def _read_artifact_manifest(root: Path, *, doc_id: str, project: str) -> dict:
         if not m_path.exists():
             msg = f"couldn't find manifest nor metadata for {doc_id}"
             raise FileNotFoundError(msg)
-    return json.loads(m_path.read_text())
+    try:
+        return json.loads(m_path.read_text())
+    except json.JSONDecodeError as e:
+        raise InvalidManifest(doc_id) from e
 
 
 def write_artifact(

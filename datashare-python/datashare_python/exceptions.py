@@ -26,6 +26,12 @@ class ManifestNotFound(DatashareError):
         super().__init__(msg)
 
 
+class InvalidManifest(DatashareError):
+    def __init__(self, doc_id: str):
+        msg = f"invalid artifact manifest for {doc_id}"
+        super().__init__(msg)
+
+
 class ArtifactNotFound(DatashareError):
     def __init__(self, doc_id: str, artifact_type: type[DocArtifact] | ArtifactType):
         name = (
