@@ -408,7 +408,7 @@ wheels = [
 
 [[package]]
 name = "datashare-passport-worker"
-version = "0.8.3"
+version = "0.8.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "datashare-python" },
@@ -416,9 +416,9 @@ dependencies = [
     { name = "icij-passport-core" },
     { name = "liteparse" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ae/89/0cb3ab776540e1f0963a18858ef5656cb05f6d4bfeadafe9aebe89004a33/datashare_passport_worker-0.8.3.tar.gz", hash = "sha256:7f72e4c8d2bc7e7dc48318c50e904f83b7121b49be048e854b23fb6173694f4f", size = 18876, upload-time = "2026-12-02T12:29:18.427Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/97/25/e1d30033ca4ec1d69c3121cb2d725a818733bf9a9c69f50c58c124d80da9/datashare_passport_worker-0.8.5.tar.gz", hash = "sha256:277670372059414241716eb3eb1ed98d467ae065bcc711398a802be369bd9afe", size = 18874, upload-time = "2026-12-04T13:34:32.053Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b0/cf/3f335e1f80315fb9bf98f4aadc260d4d05bcf94508a9c4afa19f388cbe21/datashare_passport_worker-0.8.3-py3-none-any.whl", hash = "sha256:e1ef984791a282e4cf6ce034de6f52726fad940c9bf5cc5e2a502f63e4a78082", size = 25039, upload-time = "2026-12-02T12:29:19.119Z" },
+    { url = "https://files.pythonhosted.org/packages/49/a9/e0abaf17051ff23849b962834d301ce45cbebd28be522254fb4d1f012051/datashare_passport_worker-0.8.5-py3-none-any.whl", hash = "sha256:757deb1b2e6f02ef3e713062f804a944cc59cfd06908b5198cca0b6cdf9f5b57", size = 25041, upload-time = "2026-12-04T13:34:33.048Z" },
 ]
 
 [[package]]
@@ -476,7 +476,7 @@ dependencies = [
 requires-dist = [
     { name = "datashare-asr-worker", specifier = "==0.12.11" },
     { name = "datashare-extract-worker", specifier = "==0.7.21" },
-    { name = "datashare-passport-worker", specifier = "==0.8.3" },
+    { name = "datashare-passport-worker", specifier = "==0.8.5" },
     { name = "datashare-python", specifier = "~=0.12.17" },
     { name = "datashare-translation-worker", specifier = "==0.12.4" },
 ]
