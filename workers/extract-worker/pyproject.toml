@@ -18,6 +18,11 @@ dependencies = [
 [project.optional-dependencies]
 base = [
   "extract-python[docling,marker,liteparse]==0.14.1",
+  # ⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️
+  # Liteparse was benched for this specific version
+  # bumping it might result in passport false negative
+  "liteparse~=2.22",
+  # ⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️
   "opencv-python-headless==4.11.0.86",
   # required by jina-embeddings-v5 remote code
   "peft~=0.18",
