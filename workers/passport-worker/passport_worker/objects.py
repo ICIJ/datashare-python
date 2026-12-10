@@ -103,13 +103,40 @@ class LayoutReason(StrEnum):
     DENSE_GRAPHICS = "dense-graphics"
 
 
-def _all_ocr_reasons() -> set[OCRReason]:
-    return set(OCRReason)
+class ComplexityAttributes(StrEnum):
+    HAS_COMPLEX_LAYOUT = "layout.is_complex"
+    NEEDS_OCR = "needs_ocr"
+
+
+class LiteparsePageFilterStrategy(StrEnum):
+    VERY_CONSERVATIVE = "very_conservative"
+    CONSERVATIVE = "conservative"
+    LARGE_SCALE = "large_scale"
+
+    def to_complexity_attributes(self) -> set[ComplexityAttributes]:
+        match self:
+            case LiteparsePageFilterStrategy.VERY_CONSERVATIVE:
+                return {
+                    ComplexityAttributes.NEEDS_OCR,
+                    ComplexityAttributes.HAS_COMPLEX_LAYOUT,
+                }
+            case LiteparsePageFilterStrategy.CONSERVATIVE:
+                return {ComplexityAttributes.NEEDS_OCR}
+            case LiteparsePageFilterStrategy.LARGE_SCALE:
+                return {ComplexityAttributes.HAS_COMPLEX_LAYOUT}
+            case _:
+                raise TypeError(f"invalid strategy: {self}")
 
 
 class LiteparsePageFilter(BaseModel):
-    accept_ocr_reasons: set[OCRReason] = Field(default_factory=_all_ocr_reasons)
-    accept_layout_reasons: set[LayoutReason] = Field(default_factory=set)
+    accepted: set[ComplexityAttributes] | LiteparsePageFilterStrategy = (
+        LiteparsePageFilterStrategy.VERY_CONSERVATIVE
+    )
+
+    def to_accepted_attributes(self) -> set[ComplexityAttributes]:
+        if isinstance(self.accepted, LiteparsePageFilterStrategy):
+            return self.accepted.to_complexity_attributes()
+        return self.accepted
 
 
 class LiteparsePDFPreprocessorConfig(PDFPreprocessorConfigBase):
