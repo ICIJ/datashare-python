@@ -10,9 +10,8 @@ from liteparse.parser import LiteParse
 from liteparse.types import PageComplexityStats
 
 from .objects import (
-    LayoutReason,
+    ComplexityAttributes,
     LiteparsePDFPreprocessorConfig,
-    OCRReason,
     PDFPreprocessorType,
 )
 from .preprocessing import DefaultPDFPreprocessor, PDFPreprocessor
@@ -38,12 +37,11 @@ class LiteparsePDFPreprocessor(PDFPreprocessor[LiteparsePDFPreprocessorConfig]):
         self, path: Path, *, output_dir: Path, force_reprocessing: bool
     ) -> list[Path]:
         complexities = await self._compute_complexities(path, force_reprocessing)
-        ocr_reasons = self._config.page_filter.accept_ocr_reasons
-        layout_reasons = self._config.page_filter.accept_layout_reasons
+        accepted_attributes = self._config.page_filter.to_accepted_attributes()
         skip = set()
         for i, c in enumerate(complexities):
             might_be_passport = may_have_passport(
-                c, ocr_reasons=ocr_reasons, layout_reasons=layout_reasons
+                c, accepted_attributes=accepted_attributes
             )
             if might_be_passport:
                 skip.add(i)
@@ -72,15 +70,21 @@ class LiteparsePDFPreprocessor(PDFPreprocessor[LiteparsePDFPreprocessorConfig]):
 
 
 def may_have_passport(
-    complexity: PageComplexityStats,
-    ocr_reasons: set[OCRReason],
-    layout_reasons: set[LayoutReason],
+    complexity: PageComplexityStats, accepted_attributes: set[ComplexityAttributes]
 ) -> bool:
-    if any(r in ocr_reasons for r in complexity.reasons):
-        return True
-    if complexity.layout is not None:
-        return any(r in layout_reasons for r in complexity.layout.reasons)
-    return False
+    return any(_accept_attributes(complexity, attr) for attr in accepted_attributes)
+
+
+def _accept_attributes(
+    complexity: PageComplexityStats, attribute: ComplexityAttributes
+) -> bool:
+    current = complexity
+    attr_key = attribute.value.split(".")
+    for k in attr_key:
+        current = getattr(current, k, False)
+        if not current:
+            return False
+    return True
 
 
 Range = tuple[int, int]

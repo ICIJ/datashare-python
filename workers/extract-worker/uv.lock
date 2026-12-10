@@ -672,6 +672,7 @@ dependencies = [
 [package.optional-dependencies]
 base = [
     { name = "extract-python", extra = ["docling", "liteparse", "marker"], marker = "(platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'extra-24-datashare-extract-worker-base') or (platform_machine != 'x86_64' and extra == 'extra-24-datashare-extract-worker-base' and extra == 'extra-24-datashare-extract-worker-mineru') or (platform_machine != 'x86_64' and extra == 'extra-24-datashare-extract-worker-cpu' and extra == 'extra-24-datashare-extract-worker-gpu') or (sys_platform == 'darwin' and extra == 'extra-24-datashare-extract-worker-base') or (sys_platform != 'linux' and extra == 'extra-24-datashare-extract-worker-base' and extra == 'extra-24-datashare-extract-worker-mineru') or (sys_platform != 'linux' and extra == 'extra-24-datashare-extract-worker-cpu' and extra == 'extra-24-datashare-extract-worker-gpu') or (sys_platform == 'darwin' and extra == 'extra-24-datashare-extract-worker-cpu' and extra == 'extra-24-datashare-extract-worker-gpu') or (extra != 'extra-24-datashare-extract-worker-base' and extra == 'extra-24-datashare-extract-worker-cpu' and extra == 'extra-24-datashare-extract-worker-gpu')" },
+    { name = "liteparse", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine != 'x86_64' and extra == 'extra-24-datashare-extract-worker-cpu' and extra == 'extra-24-datashare-extract-worker-gpu') or sys_platform == 'darwin' or (sys_platform != 'linux' and extra == 'extra-24-datashare-extract-worker-cpu' and extra == 'extra-24-datashare-extract-worker-gpu')" },
     { name = "opencv-python-headless", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine != 'x86_64' and extra == 'extra-24-datashare-extract-worker-cpu' and extra == 'extra-24-datashare-extract-worker-gpu') or sys_platform == 'darwin' or (sys_platform != 'linux' and extra == 'extra-24-datashare-extract-worker-cpu' and extra == 'extra-24-datashare-extract-worker-gpu')" },
     { name = "peft", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine != 'x86_64' and extra == 'extra-24-datashare-extract-worker-cpu' and extra == 'extra-24-datashare-extract-worker-gpu') or sys_platform == 'darwin' or (sys_platform != 'linux' and extra == 'extra-24-datashare-extract-worker-cpu' and extra == 'extra-24-datashare-extract-worker-gpu')" },
 ]
@@ -733,6 +734,7 @@ requires-dist = [
     { name = "extract-python", extras = ["mineru"], marker = "extra == 'mineru'", specifier = "==0.14.1" },
     { name = "flash-attn", marker = "extra == 'flash-attn'", specifier = "==2.8.3.post1" },
     { name = "icij-common", extras = ["elasticsearch-8"], specifier = "==0.9.6" },
+    { name = "liteparse", marker = "extra == 'base'", specifier = "~=2.22" },
     { name = "opencv-python-headless", marker = "extra == 'base'", specifier = "==4.11.0.86" },
     { name = "opencv-python-headless", marker = "extra == 'mineru'", specifier = "==4.11.0.86" },
     { name = "peft", marker = "extra == 'base'", specifier = "~=0.18" },
@@ -766,7 +768,7 @@ dev = [
 
 [[package]]
 name = "datashare-python"
-version = "0.12.16"
+version = "0.12.17"
 source = { editable = "../../datashare-python" }
 dependencies = [
     { name = "aiofile", marker = "(platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine != 'x86_64' and extra == 'extra-24-datashare-extract-worker-base' and extra == 'extra-24-datashare-extract-worker-mineru') or (platform_machine != 'x86_64' and extra == 'extra-24-datashare-extract-worker-cpu' and extra == 'extra-24-datashare-extract-worker-gpu') or sys_platform == 'darwin' or (sys_platform != 'linux' and extra == 'extra-24-datashare-extract-worker-base' and extra == 'extra-24-datashare-extract-worker-mineru') or (sys_platform != 'linux' and extra == 'extra-24-datashare-extract-worker-cpu' and extra == 'extra-24-datashare-extract-worker-gpu')" },
@@ -1795,14 +1797,14 @@ wheels = [
 
 [[package]]
 name = "liteparse"
-version = "2.16.0"
+version = "2.23.3"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/4c/eb/89c4842fd7e6ecaf5752707f9830a43cda9bb41d1d12bc8914d4d79d7e25/liteparse-2.16.0.tar.gz", hash = "sha256:3e9a23d6580fbd373a709559bc75b6639b494bf46b7559e8b05ee00b9c937d83", size = 582747, upload-time = "2026-10-12T20:13:14.183Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/dd/40/dbdff0353b76862a55365243e9f2e1f0288e51d1929da6c66889a00a6afb/liteparse-2.23.3.tar.gz", hash = "sha256:e468c0f30081629ac9d1821e3da32a27739d57c4ac7557f2ac2b2cced5c7fba3", size = 1008418, upload-time = "2026-12-09T22:49:00.951Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9d/22/7a03ebe60bbd686f896e30fd0653727f08f5a30402682b1b5b425aaf17bc/liteparse-2.16.0-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:3613a9427c9298d485daa6bdffd5c11a8b8f55b4ac008e27ca0357f48297ca5f", size = 12708307, upload-time = "2026-10-12T20:12:56.562Z" },
-    { url = "https://files.pythonhosted.org/packages/b2/a5/1d17a610cac28d91ee068ee99da5451d50c1bf12ad641b980fa2eeaa912d/liteparse-2.16.0-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:eeba58366851592efd2a19b8b6199bc979aadaa0014d36f314559462c1f88f89", size = 12113978, upload-time = "2026-10-12T20:12:59.055Z" },
-    { url = "https://files.pythonhosted.org/packages/e2/1d/52cc5652d61af5f778a41ab5b61b0a0bde3f0a4de59bbd580affbac935da/liteparse-2.16.0-cp310-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:f0323efe6c15202da48e32c4925b8f34bc0f6054de469beb91733fd47df1e9fb", size = 13961003, upload-time = "2026-10-12T20:13:04.164Z" },
-    { url = "https://files.pythonhosted.org/packages/07/8d/401212c378271b3d7dfeba15a4e814893a56f9cdda4acdaa94aea240f1bc/liteparse-2.16.0-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:75776d5db272ea437516a1adc53a75fe8b0ffd9a66eb13f3af3b8389ffc3cd6f", size = 17143521, upload-time = "2026-10-12T20:13:06.942Z" },
+    { url = "https://files.pythonhosted.org/packages/7d/4b/d6317e6f3bcd4f90d150425e9f5bc017ea5a36e8af766a22e824b0ca9fe3/liteparse-2.23.3-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:d0e112a9e5006fd258923aa43ce2a66ca962f2130639c18db4628de5a5d0af23", size = 13518557, upload-time = "2026-12-09T22:48:36.588Z" },
+    { url = "https://files.pythonhosted.org/packages/18/20/ed5da863295f66eee30f03b69eb00133fcc66039fc56b78fd13085368413/liteparse-2.23.3-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:fb29f8e18334a98039e86d489be56bd1528848a797765cd34f36c5967d48ffc6", size = 12803032, upload-time = "2026-12-09T22:48:40.433Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/47/fdc19ef4e4ff1c2d9d2eef8c433e9fe441e0ba39cbc2f0794f774d7b40f9/liteparse-2.23.3-cp310-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:84d670f4e93fdee8224a81001733997fa3bbccdd91de521c309fb4f2453de106", size = 14526130, upload-time = "2026-12-09T22:48:46.999Z" },
+    { url = "https://files.pythonhosted.org/packages/67/93/1a7363770238aa64ffbb81ffadc1e7b10f4c0f7d653c16e68a012feefcb5/liteparse-2.23.3-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:01d30cd9a1a33922353d47bcffbba3fdac40df7ff99e272d6ee5c4d6a9c751a4", size = 17690484, upload-time = "2026-12-09T22:48:51.089Z" },
 ]
 
 [[package]]
