@@ -462,7 +462,7 @@ wheels = [
 
 [[package]]
 name = "datashare-workflows-worker"
-version = "0.22.7"
+version = "0.23.0"
 source = { editable = "." }
 dependencies = [
     { name = "datashare-asr-worker" },
