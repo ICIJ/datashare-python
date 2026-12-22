@@ -9,6 +9,7 @@ lock-all:
 	./scripts/lock-dist.sh worker-template ${uv_extra}
 	./scripts/lock-dist.sh asr-worker ${uv_extra}
 	./scripts/lock-dist.sh extract-worker ${uv_extra}
+	./scripts/lock-dist.sh ner-worker ${uv_extra}
 	./scripts/lock-dist.sh passport-worker ${uv_extra}
 	./scripts/lock-dist.sh translation-worker ${uv_extra}
 	./scripts/lock-dist.sh workflows-worker ${uv_extra}
