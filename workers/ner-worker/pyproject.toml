@@ -1,0 +1,119 @@
+[project]
+name = "datashare-ner-worker"
+dynamic = ["version"]
+description = "Named entity-extraction Temporal worker w/ GLiNER"
+authors = [
+  { name = "Lion Summerbell", email = "lsummerbell@icij.org" }
+]
+readme = "README.md"
+requires-python = ">=3.13,<3.15"
+dependencies = [
+  "datashare-python~=0.12.17",
+  "icij-common[elasticsearch-8]~=0.9.3",
+  "unidecode~=1.4",
+]
+
+[project.optional-dependencies]
+inference = [
+  # inference.py relies on the prepare/collate/run/decode batch API of this version
+  "gliner==0.2.30",
+  "stanza~=1.11",
+  # required by gliner's stanza words splitter (loaded with the model)
+  "langdetect~=1.0.9",
+]
+cpu = [
+  "torch==2.11.0",
+]
+gpu = [
+  "cuda-bindings==12.9.4; sys_platform == 'linux'",
+  "torch==2.11.0+cu129; sys_platform == 'linux'",
+]
+
+[project.entry-points."datashare.workflows"]
+workflows = "ner_worker.workflows:WORKFLOWS"
+
+[project.entry-points."datashare.activities"]
+activities = "ner_worker.activities:ACTIVITIES"
+
+[project.entry-points."datashare.dependencies"]
+dependencies = "ner_worker.dependencies:DEPENDENCIES"
+
+[project.entry-points."datashare.worker_config_cls"]
+worker_config_cls = "ner_worker.config:WORKER_CONFIG_CLS"
+
+[dependency-groups]
+dev = [
+  "torch==2.11.0",
+  "gliner==0.2.30",
+  "stanza~=1.11",
+  "langdetect~=1.0.9",
+  "nest-asyncio>=1.6.0",
+  "pre-commit>=4.5.1",
+  "pytest~=8.1",
+  "pytest-asyncio~=0.24",
+  "pytest-timeout==2.4.0",
+  "ruff==0.15.2",
+]
+
+[tool.uv-dynamic-versioning]
+fallback-version = "0.0.0"
+pattern-prefix = "ner-worker-"
+pattern = "default-unprefixed"
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-gpu"
+url = "https://download.pytorch.org/whl/cu129"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+  { index = "pytorch-gpu", extra = "gpu" },
+  { index = "pytorch-cpu", extra = "cpu" },
+  { index = "pytorch-cpu", group = "dev" },
+]
+datashare-python = { path = "../../datashare-python", editable = true }
+
+[tool.uv]
+package = true
+environments = [
+  "sys_platform == 'darwin'",
+  "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+conflicts = [
+  [
+    { extra = "cpu" },
+    { extra = "gpu" },
+  ],
+  [
+    { group = "dev" },
+    { extra = "gpu" },
+  ],
+]
+
+[build-system]
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ner_worker"]
+
+[tool.hatch.build.targets.sdist]
+packages = ["ner_worker"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+markers = [
+  "integration",
+  "pull",
+]
+log_cli = 1
+log_cli_level = "DEBUG"
