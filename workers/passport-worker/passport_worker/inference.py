@@ -170,7 +170,7 @@ async def detect_passports_act(  # noqa: PLR0917
         if passport_artifact.manifest_entry.status is ManifestEntryStatus.COMPLETE:
             n_success += 1
         with_artifacts.add(passport_artifact.doc_id)
-        write_artifact(paths.artifacts, passport_artifact)
+        write_artifact(paths, passport_artifact)
         n_success_pages += n_doc_success_pages
     n_errors = len(incomplete)
     if progress is not None:

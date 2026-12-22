@@ -7,7 +7,7 @@ import uuid
 from concurrent.futures import ProcessPoolExecutor
 from datetime import timedelta
 from pathlib import Path
-from typing import ClassVar
+from typing import Any, ClassVar
 from unittest.mock import AsyncMock, MagicMock, PropertyMock
 
 import pytest
@@ -27,6 +27,7 @@ from datashare_python.objects import (
     DocArtifact,
     ManifestEntry,
     TaskArgs,
+    WorkerPaths,
 )
 from datashare_python.types_ import TemporalClient
 from datashare_python.utils import (
@@ -148,6 +149,9 @@ async def test_deserialization_error(
 class MockedArgs(TaskArgs):
     some_value: str
 
+    def as_fingerprint(self) -> dict[str, Any]:
+        return self._as_fingerprint()
+
 
 @ManifestEntry.register("mocked")
 class MockedManifestEntry(ManifestEntry): ...
@@ -163,7 +167,10 @@ def test_write_artifact(tmp_path: Path) -> None:
 
     # Given
     args = MockedArgs(some_value="value")
-    root_dir = Path(tmp_path)
+    artifact_root = Path(tmp_path)
+    mocked_paths = WorkerPaths(
+        filesystem=Path(""), artifacts=artifact_root, workdir=Path("")
+    )
     artifact_bytes = b"artifacts"
     manifest_entry = MockedManifestEntry.complete(args)
     artifact = MockedArtifact(
@@ -173,24 +180,24 @@ def test_write_artifact(tmp_path: Path) -> None:
         manifest_entry=manifest_entry,
     )
     # When
-    artifact_path = write_artifact(root_dir, artifact)
+    artifact_path = write_artifact(mocked_paths, artifact)
     # Then
     expected_artifact_cache = (
         Path(TEST_PROJECT) / "do" / "c_" / "doc_id" / "mocked-structure"
     )
     assert artifact_path == expected_artifact_cache
-    artifact_dir = (root_dir / artifact_path).parent
+    artifact_dir = (artifact_root / artifact_path).parent
     assert artifact_dir.exists()
     assert artifact_dir.is_dir()
     manifest_path = artifact_dir / "manifest.json"
     assert manifest_path.exists()
     manifest = json.loads(manifest_path.read_text())
     expected_manifest = {
-        "structure": {
+        "mocked": {
+            "fingerprint": {"someValue": "value", "user": None},
+            "label": None,
             "status": "complete",
             "taskId": None,
-            "taskInput": {"someValue": "value", "user": None},
-            "label": None,
         }
     }
     assert manifest == expected_manifest
@@ -204,7 +211,10 @@ def test_write_artifact_with_existing_metadata(tmp_path: Path) -> None:
 
     # Given
     args = MockedArgs(some_value="value")
-    root_dir = Path(tmp_path)
+    artifact_root = Path(tmp_path)
+    mocked_paths = WorkerPaths(
+        filesystem=Path(""), artifacts=artifact_root, workdir=Path("")
+    )
     artifact_bytes = b"artifacts"
     manifest_entry = MockedManifestEntry.complete(args)
     artifact = MockedArtifact(
@@ -214,24 +224,24 @@ def test_write_artifact_with_existing_metadata(tmp_path: Path) -> None:
         manifest_entry=manifest_entry,
     )
     existing_manifest = {"some": "value"}
-    artifact_dir = root_dir / TEST_PROJECT / "do" / "c_" / "doc_id"
+    artifact_dir = artifact_root / TEST_PROJECT / "do" / "c_" / "doc_id"
     artifact_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = artifact_dir / "manifest.json"
     manifest_path.write_text(json.dumps(existing_manifest))
     # When
-    write_artifact(root_dir, artifact)
+    write_artifact(mocked_paths, artifact)
     # Then
-    artifact_dir = root_dir / TEST_PROJECT / "do" / "c_" / "doc_id"
+    artifact_dir = artifact_root / TEST_PROJECT / "do" / "c_" / "doc_id"
     assert artifact_dir.exists()
     assert artifact_dir.is_dir()
     assert manifest_path.exists()
     manifest = json.loads(manifest_path.read_text())
     expected_manifest = {
-        "structure": {
+        "mocked": {
+            "fingerprint": {"someValue": "value", "user": None},
+            "label": None,
             "status": "complete",
             "taskId": None,
-            "taskInput": {"someValue": "value", "user": None},
-            "label": None,
         },
         "some": "value",
     }
@@ -247,7 +257,10 @@ def test_write_artifact_with_existing_legacy_metadata(tmp_path: Path) -> None:
 
     # Given
     args = MockedArgs(some_value="value")
-    root_dir = Path(tmp_path)
+    artifact_root = Path(tmp_path)
+    mocked_paths = WorkerPaths(
+        filesystem=Path(""), artifacts=artifact_root, workdir=Path("")
+    )
     artifact_bytes = b"artifacts"
     manifest_entry = MockedManifestEntry.complete(args)
     artifact = MockedArtifact(
@@ -257,18 +270,18 @@ def test_write_artifact_with_existing_legacy_metadata(tmp_path: Path) -> None:
         manifest_entry=manifest_entry,
     )
     existing_metadata = {"structure": "existing-structure"}
-    artifact_dir = root_dir / TEST_PROJECT / "do" / "c_" / "doc_id"
+    artifact_dir = artifact_root / TEST_PROJECT / "do" / "c_" / "doc_id"
     artifact_dir.mkdir(parents=True, exist_ok=True)
     meta_path = artifact_dir / "metadata.json"
     meta_path.write_text(json.dumps(existing_metadata))
     # When
-    artifact_path = write_artifact(root_dir, artifact)
+    artifact_path = write_artifact(mocked_paths, artifact)
     # Then
     expected_artifact_path = (
         Path(TEST_PROJECT) / "do" / "c_" / "doc_id" / "mocked-structure"
     )
     assert artifact_path == expected_artifact_path
-    artifact_dir = (root_dir / artifact_path).parent
+    artifact_dir = (artifact_root / artifact_path).parent
     assert artifact_dir.exists()
     assert artifact_dir.is_dir()
     meta_path = artifact_dir / "metadata.json"
@@ -287,7 +300,10 @@ def test_overwrite_artifact(tmp_path: Path) -> None:
 
     # Given
     args = MockedArgs(some_value="value")
-    root_dir = Path(tmp_path)
+    artifact_root = Path(tmp_path)
+    mocked_paths = WorkerPaths(
+        filesystem=Path(""), artifacts=artifact_root, workdir=Path("")
+    )
     manifest_entry = MockedManifestEntry.complete(args)
     first = MockedArtifact(
         project=TEST_PROJECT,
@@ -301,23 +317,23 @@ def test_overwrite_artifact(tmp_path: Path) -> None:
         artifact=b"second",
         manifest_entry=manifest_entry,
     )
-    write_artifact(root_dir, first)
+    write_artifact(mocked_paths, first)
     # When
-    write_artifact(root_dir, second)
+    write_artifact(mocked_paths, second)
     # Then
-    artifact_dir = root_dir / TEST_PROJECT / "do" / "c_" / "doc_id"
+    artifact_dir = artifact_root / TEST_PROJECT / "do" / "c_" / "doc_id"
     assert artifact_dir.exists()
     assert artifact_dir.is_dir()
     manifest_path = artifact_dir / "manifest.json"
     assert manifest_path.exists()
     manifest = json.loads(manifest_path.read_text())
     expected_manifest = {
-        "structure": {
+        "mocked": {
+            "fingerprint": {"someValue": "value", "user": None},
+            "label": None,
             "status": "complete",
             "taskId": None,
-            "taskInput": {"someValue": "value", "user": None},
-            "label": None,
-        },
+        }
     }
     assert manifest == expected_manifest
     assert manifest == expected_manifest
@@ -326,8 +342,8 @@ def test_overwrite_artifact(tmp_path: Path) -> None:
     assert artifact_path.read_bytes() == b"second"
 
 
-def _acquire_lock(artifact_dir: Path, timeout_ms: int) -> str:
-    with artifact_lock(artifact_dir, timeout_ms):
+def _acquire_lock(paths: WorkerPaths, timeout_ms: int) -> str:
+    with artifact_lock(paths, timeout_ms):
         return "acquired"
 
 
@@ -335,6 +351,9 @@ def test_artifact_lock_file(tmp_path: Path) -> None:
     # Given
     timeout_ms = 100
     artifact_dir = Path(tmp_path)
+    paths = WorkerPaths(
+        artifacts=artifact_dir, filesystem=artifact_dir, workdir=artifact_dir
+    )
     lock_path = artifact_dir / f"{MANIFEST_JSON}.lock"
     fd = os.open(lock_path, os.O_CREAT | os.O_WRONLY)
     # The file lock is a POSIX file lock and doesn't work intra process
@@ -342,7 +361,7 @@ def test_artifact_lock_file(tmp_path: Path) -> None:
     # When
     with pool:
         fcntl.lockf(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        f = pool.submit(_acquire_lock, artifact_dir, timeout_ms)
+        f = pool.submit(_acquire_lock, paths, timeout_ms)
     # Then
     expected = "failed to acquire lock"
     with pytest.raises(TimeoutError, match=expected):
@@ -352,11 +371,13 @@ def test_artifact_lock_file(tmp_path: Path) -> None:
 def test_artifact_lock_file_is_freed(tmp_path: Path) -> None:
     # When
     timeout_ms = 100
-    artifact_dir = Path(tmp_path)
-    with artifact_lock(artifact_dir, timeout_ms):
+    mocked_paths = WorkerPaths(
+        filesystem=Path(""), artifacts=tmp_path, workdir=Path("")
+    )
+    with artifact_lock(mocked_paths, timeout_ms):
         pass
     # Then
-    lock_path = artifact_dir / f"{MANIFEST_JSON}.lock"
+    lock_path = mocked_paths.artifacts / f"{MANIFEST_JSON}.lock"
     assert not lock_path.exists()
 
 
@@ -688,14 +709,18 @@ def test_cached_activity_workdir(
 ) -> None:
     # Given
     caching_key = "caching_key"
-    base_workdir = Path("workdir")
+    mocked_paths = WorkerPaths(
+        workdir=Path("workdir"),
+        artifacts=Path("artifacts"),
+        filesystem=Path("filesystem"),
+    )
     mocked_info = MagicMock()
     type(mocked_info).workflow_type = PropertyMock(return_value="wf_type")
     type(mocked_info).activity_type = PropertyMock(return_value="act_type")
     monkeypatch.setattr(activity, "info", lambda: mocked_info)
     # When
     workdir = activity_workdir(
-        base_workdir,
+        mocked_paths,
         project=TEST_PROJECT,
         caching_key=caching_key,
         wf_context=wf_context,

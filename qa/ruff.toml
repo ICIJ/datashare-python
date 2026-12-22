@@ -54,6 +54,7 @@ ignore = [
   "PLR2004", # Magic value used in comparison
   "PLW0603", # global-statement
   "PLW1514", # unspecified-encoding
+  "PT013",
   "RET504", # unnecessary-assign
 ]
 [lint.flake8-tidy-imports]

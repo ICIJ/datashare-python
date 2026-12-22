@@ -70,6 +70,7 @@ from .objects import (
     DocId,
     DocumentSearchQuery,
     EmbedBatchResult,
+    EmbeddingArgs,
     ExtractError,
     MarkdownExtractArgs,
     MarkdownExtractResponse,
@@ -111,10 +112,10 @@ class MarkdownExtract(ActivityWithProgress):
             config = config.to_config()
         es_client = lifespan_es_client()
         w_config = cast(ExtractWorkerConfig, lifespan_worker_config())
-        workdir = w_config.paths.workdir
-        w_inference_config = w_config.markdown.inference
         paths = w_config.paths
-        output_dir = activity_workdir(workdir, project)
+        workdir = paths.workdir
+        w_inference_config = w_config.markdown.inference
+        output_dir = activity_workdir(paths, project)
         output_dir.mkdir(parents=True, exist_ok=True)
         target_n_pages_per_task = w_inference_config.resolve_target_n_pages_per_task(
             config
@@ -169,8 +170,9 @@ class MarkdownExtract(ActivityWithProgress):
         logger.debug("loading pipeline with %s as effective config...", config)
         pipeline = Pipeline.from_config(config)
         logger.debug("pipeline loaded !")
-        workdir = w_config.paths.workdir
-        output_dir = activity_workdir(workdir, args.project)
+        paths = w_config.paths
+        workdir = paths.workdir
+        output_dir = activity_workdir(paths, args.project)
         output_dir.mkdir(parents=True, exist_ok=True)
         batch = workdir / batch
         res = await extract_markdown_content_act(
@@ -202,8 +204,9 @@ class DocumentEmbedding(ActivityWithProgress):
     ) -> list[Path]:
         es_client = lifespan_es_client()
         w_config = cast(ExtractWorkerConfig, lifespan_worker_config())
-        workdir = w_config.paths.workdir
-        output_dir = activity_workdir(workdir, project)
+        paths = w_config.paths
+        workdir = paths.workdir
+        output_dir = activity_workdir(paths, project)
         output_dir.mkdir(parents=True, exist_ok=True)
         logger.debug("creating embedding batches...")
         batch_paths = [
@@ -211,7 +214,7 @@ class DocumentEmbedding(ActivityWithProgress):
             async for p in create_embedding_batches_act(
                 docs,
                 project,
-                paths=w_config.paths,
+                paths=paths,
                 output_dir=output_dir,
                 target_n_docs_per_task=w_config.embedding.target_n_docs_per_task,
                 es_client=es_client,
@@ -238,10 +241,10 @@ class DocumentEmbedding(ActivityWithProgress):
 
         w_config = cast(ExtractWorkerConfig, lifespan_worker_config())
         embedding_config = w_config.embedding
-        workdir = w_config.paths.workdir
-        output_dir = activity_workdir(workdir, project)
+        paths = w_config.paths
+        output_dir = activity_workdir(paths, project)
         output_dir.mkdir(parents=True, exist_ok=True)
-        batch = workdir / batch
+        batch = paths.workdir / batch
         output_path = output_dir / f"{batch.stem}-chunks.jsonl"
         cache = lifespan_embedder_cache()
         cache_key = f"{config_cache_key(embedding_config)}-{model}@{model_revision}"
@@ -263,28 +266,29 @@ class DocumentEmbedding(ActivityWithProgress):
             )
         logger.debug("embedded %s chunks !", response.n_chunks)
         return EmbedBatchResult(
-            chunks=output_path.relative_to(workdir),
+            chunks=output_path.relative_to(paths.workdir),
             n_chunks_by_doc=n_chunks_by_doc,
             response=response,
         )
 
     @activity_defn(name=Activity.INDEX_EMBEDDINGS)
     async def index_embeddings(
-        self, chunks: Path, n_chunks_by_doc: dict[DocId, int], project: str, dim: int
+        self, chunks: Path, n_chunks_by_doc: dict[DocId, int], args: EmbeddingArgs
     ) -> int:
         from .embeddings import index_embeddings_act  # noqa: PLC0415
 
         es_client = lifespan_es_client()
         w_config = cast(ExtractWorkerConfig, lifespan_worker_config())
         embedding_config = w_config.embedding
-        index = embedding_config.index_name(project)
+        index = embedding_config.index_name(args.project)
         logger.debug("indexing embedded chunks into %s...", index)
         n_indexed = await index_embeddings_act(
             w_config.paths.workdir / chunks,
             n_chunks_by_doc,
+            args=args,
+            paths=w_config.paths,
             es_client=es_client,
             index=index,
-            dim=dim,
             bulk_size=embedding_config.index_bulk_size,
         )
         logger.debug("indexed %s chunks !", n_indexed)
@@ -362,7 +366,6 @@ async def extract_markdown_content_act(
     progress: AsyncProgressRateHandler | None = None,
 ) -> MarkdownExtractResponse:
     docs = list(read_jsonl_as(batch, PROCESSED_FILE_TA))
-    artifacts_root = worker_config.paths.artifacts
     n_docs = len(docs)
     if progress is not None:
         progress = to_raw_async_progress(progress, max_progress=n_docs)
@@ -407,7 +410,7 @@ async def extract_markdown_content_act(
                 artifact=md_path,
                 manifest_entry=manifest_entry,
             )
-            write_artifact(artifacts_root, artifact)
+            write_artifact(worker_config.paths, artifact)
         if progress is not None:
             await progress(n_processed)
         n_processed += 1

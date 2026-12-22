@@ -354,10 +354,13 @@ class User(DatashareModel):
 class TaskArgs(DatashareModel, ABC):
     user: User | None = None
 
-    def as_manifest_task_input(self) -> dict[str, Any]:
-        # This is a base implementation, if the input is too large to be dumped,
-        # override this and pop large keys
-        # Dump in json mode to make testing easier
+    @abstractmethod
+    def as_fingerprint(self) -> dict[str, Any]: ...
+
+    def _as_fingerprint(self) -> dict[str, Any]:
+        # Helper which can be used to implement a basic task fingerprint, we keep the
+        # abstract method above to explicitly force the implementer think about what
+        # they should or should not include in the fingerprint
         as_manifest = self.model_dump(by_alias=True, mode="json")
         return as_manifest
 
@@ -372,11 +375,13 @@ class ManifestEntry[A](DatashareModel, Registrable):
     # TODO: make this one non optional in the next major !
     task_id: str | None
     label: str | None = None
-    input: Annotated[
+    fingerprint: Annotated[
         dict[str, Any] | None,
         Field(
-            validation_alias=AliasChoices("taskInput", "input"),
-            serialization_alias="taskInput",
+            validation_alias=AliasChoices(
+                "taskInput", "input", "taskFingerprint", "fingerprint"
+            ),
+            serialization_alias="fingerprint",
         ),
     ]
 
@@ -395,7 +400,7 @@ class ManifestEntry[A](DatashareModel, Registrable):
             task_id = activity.info().workflow_id
         return cls(
             task_id=task_id,
-            input=args.as_manifest_task_input(),
+            fingerprint=args.as_fingerprint(),
             label=label,
             status=ManifestEntryStatus.COMPLETE,
             **kwargs,
@@ -408,7 +413,7 @@ class ManifestEntry[A](DatashareModel, Registrable):
             task_id = activity.info().workflow_id
         return cls(
             task_id=task_id,
-            input=args.as_manifest_task_input(),
+            fingerprint=args.as_fingerprint(),
             label=label,
             status=ManifestEntryStatus.PARTIAL,
             **kwargs,
@@ -487,7 +492,7 @@ class Pages(DatashareModel):
         return self
 
 
-class DocArtifact(DatashareModel, ABC):
+class DocArtifact[M: ManifestEntry](DatashareModel, ABC):
     # This object is not used for serde, just as a container, it's OK to allow
     # arbitrary types (to allow storing BytesIO)
     model_config = ConfigDict(arbitrary_types_allowed=True)
@@ -497,7 +502,7 @@ class DocArtifact(DatashareModel, ABC):
     artifact: Annotated[bytes | BytesIO | Path, AfterValidator(_is_absolute_path)]
     filename: ClassVar[str]  # Override this
     type: ClassVar[ArtifactType]  # Override this
-    manifest_entry: ManifestEntry
+    manifest_entry: M
 
 
 @unique

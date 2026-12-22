@@ -54,7 +54,12 @@ from datashare_python.types_ import (
 )
 
 from .constants import MANIFEST_JSON, METADATA_JSON
-from .exceptions import ArtifactNotFound, InvalidManifest, ManifestNotFound
+from .exceptions import (
+    ArtifactNotFound,
+    InvalidManifest,
+    ManifestNotFound,
+    ManifestUpdateFailure,
+)
 from .mimetypes_ import types_map
 from .objects import (
     ArtifactType,
@@ -69,6 +74,7 @@ from .objects import (
     ProcessedFile,
     ProcessingError,
     StructureArtifact,
+    StructureManifestEntry,
     WorkerFile,
     WorkerPaths,
 )
@@ -404,15 +410,16 @@ def artifacts_dir(doc_id: str, *, project: str) -> Path:
 
 
 def read_manifest_entry(
-    paths: WorkerPaths, doc_id: str, artifact_type: ArtifactType, *, project: str
+    paths: WorkerPaths, entry_type: type[ManifestEntry], *, doc_id: str, project: str
 ) -> ManifestEntry:
     _, manifest = _read_manifest_backward_compatible(
         paths.artifacts, doc_id=doc_id, project=project
     )
-    manifest_entry = manifest.get(artifact_type.value)
+    key = entry_type.registered_name
+    manifest_entry = manifest.get(key)
     if manifest_entry is None:
-        raise ArtifactNotFound(doc_id, artifact_type)
-    entry_cls = ManifestEntry.by_name(artifact_type)
+        raise ArtifactNotFound(doc_id, entry_type)
+    entry_cls = ManifestEntry.by_name(key)
     return entry_cls.model_validate(manifest_entry)
 
 
@@ -493,24 +500,61 @@ def _read_artifact_manifest(root: Path, *, doc_id: str, project: str) -> dict:
         raise InvalidManifest(doc_id) from e
 
 
+def update_manifests(
+    paths: WorkerPaths, doc_ids: Iterable[str], *, project: str, entry: ManifestEntry
+) -> None:
+    failures = []
+    for d in doc_ids:
+        # Failure to update may trigger inconsistencies between task output and
+        # manifest state (for instance when task output is stored in the index).
+        # Let's update what we can and raise only at the end
+        try:
+            _update_manifest(paths.artifacts, doc_id=d, project=project, entry=entry)
+        except ManifestUpdateFailure as e:
+            failures.append(e)
+    if failures:
+        failure_ids = tuple(f.id for f in failures)
+        raise ExceptionGroup(
+            f"failed to update manifest for docs {doc_ids}", failure_ids
+        )
+
+
+def _update_manifest(
+    root: Path, *, doc_id: str, project: str, entry: ManifestEntry
+) -> None:
+    as_dict = entry.model_dump(mode="json", by_alias=True)
+    try:
+        manifest_path, manifest = _read_manifest_backward_compatible(
+            root, doc_id=doc_id, project=project
+        )
+    except OSError as e:
+        raise ManifestUpdateFailure(doc_id) from e
+    manifest[entry.registered_name] = as_dict
+    manifest_path.parent.mkdir(exist_ok=True, parents=True)
+    manifest_path.write_text(json.dumps(manifest))
+
+
 def write_artifact(
-    root: Path, artifact: DocArtifact, lock_timeout_ms: int = 30_000
+    paths: WorkerPaths, artifact: DocArtifact, lock_timeout_ms: int = 30_000
 ) -> Path:
     # TODO: WARNING many writers could write at the time, to avoid inconsistent
     #  states we should handle this somehow
-    artif_dir = root / artifacts_dir(artifact.doc_id, project=artifact.project)
-    artif_dir.mkdir(exist_ok=True, parents=True)
-    artifact_path = artif_dir / artifact.filename
+    artifact_root = paths.artifacts
+    artifact_dir = artifact_root / artifacts_dir(
+        artifact.doc_id, project=artifact.project
+    )
+    artifact_dir.mkdir(exist_ok=True, parents=True)
+    artifact_path = artifact_dir / artifact.filename
     # We're using POSIX locks which are not exclusive to filedescriptors
     # but to processes, we hence have to ensure several threads from the same
     # Python process acquire the lock at the same time. We're using a python mutex lock
-    with artifact_lock(artif_dir, lock_timeout_ms):
+    with artifact_lock(paths, lock_timeout_ms):
         # Read the metadata first (things could go wrong here in case someone is reading
         # at the same time). We read in a backward compatible wat and write to that same
         # location. We don't take responsibility for migrating the data, the DS back
         # will do it
         manifest_path, manifest = _read_manifest_backward_compatible(
-            root, doc_id=artifact.doc_id, project=artifact.project
+            artifact_root, doc_id=artifact.doc_id, project=artifact.project
         )
         is_legacy = manifest_path.name == "metadata.json"
         # Pop the status key from the manifest before writing
@@ -522,14 +566,18 @@ def write_artifact(
         _write_artifact_bytes(artifact_path, artifact.artifact)
         # Update the manifest entry with details and new states
         if is_legacy:
-            manifest_entry = str(artifact_path.relative_to(artif_dir))
+            manifest_entry = str(artifact_path.relative_to(artifact_dir))
+            manifest[artifact.type] = manifest_entry
+            manifest_path.write_text(json.dumps(manifest))
         else:
-            manifest_entry = artifact.manifest_entry.model_dump(
-                mode="json", by_alias=True
+            manifest_entry = artifact.manifest_entry
+            _update_manifest(
+                artifact_root,
+                doc_id=artifact.doc_id,
+                project=artifact.project,
+                entry=manifest_entry,
             )
-        manifest[artifact.type] = manifest_entry
-        manifest_path.write_text(json.dumps(manifest))
-        return artifact_path.relative_to(root)
+        return artifact_path.relative_to(artifact_root)
 
 
 @contextlib.contextmanager
@@ -543,8 +591,9 @@ def _set_event() -> Generator[None, None, None]:
 
 @contextlib.contextmanager
 def artifact_lock(
-    artifacts_dir: Path, lock_timeout_ms: int
+    paths: WorkerPaths, lock_timeout_ms: int
 ) -> Generator[None, None, None]:
+    artifacts_dir = paths.artifacts
     lock_path = artifacts_dir / f"{MANIFEST_JSON}.lock"
     acquired = False
     fd = os.open(lock_path, os.O_CREAT | os.O_WRONLY)
@@ -672,7 +721,7 @@ def _contextual_path(
 
 
 def activity_workdir(
-    workdir: Path,
+    paths: WorkerPaths,
     project: str,
     *,
     wf_context: bool = True,
@@ -686,7 +735,7 @@ def activity_workdir(
         run_context=run_context,
         caching_key=caching_key,
     )
-    return workdir.joinpath(project, ctx_path)
+    return paths.workdir.joinpath(project, ctx_path)
 
 
 def symlink_embedded_document_to_workdir(
@@ -751,15 +800,15 @@ async def async_read_jsonl_as[M](
 
 async def write_batches(
     batches: AsyncIterable[list[ProcessedFile]] | Iterable[list[ProcessedFile]],
-    root: Path,
+    path: Path,
     batch_offset: int = 0,
     prefix: str = "batch_",
 ) -> AsyncIterable[Path]:
     if hasattr(batches, "__aiter__"):
-        async for b in _async_write_batches(batches, root, batch_offset, prefix):
+        async for b in _async_write_batches(batches, path, batch_offset, prefix):
             yield b
         return
-    async for b in _write_batches(batches, root, batch_offset, prefix):
+    async for b in _write_batches(batches, path, batch_offset, prefix):
         yield b
 
 
@@ -1130,7 +1179,9 @@ async def _run_with_semaphore[T](
 async def paginate_md(
     paths: WorkerPaths, *, doc_id: str, project: str
 ) -> AsyncGenerator[bytes]:
-    entry = read_manifest_entry(paths, doc_id, ArtifactType.STRUCTURE, project=project)
+    entry = read_manifest_entry(
+        paths, StructureManifestEntry, doc_id=doc_id, project=project
+    )
     pagination = entry.pages.pagination
     match pagination:
         case ByteRangesPagination():

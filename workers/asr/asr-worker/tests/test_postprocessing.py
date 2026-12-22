@@ -6,6 +6,7 @@ from typing import Self
 from caul_core import ASRResult, AudioMetadata, Postprocessor, SegmentIndex
 from caul_core import Error as CaulError
 from datashare_python.conftest import TEST_PROJECT
+from datashare_python.objects import WorkerPaths
 from icij_common.registrable import RegistrableConfig
 
 from asr_worker.objects import ASRArgs, Transcription, TranscriptionManifestEntry
@@ -71,14 +72,13 @@ def test_postprocess_act(tmpdir: Path) -> None:
     postprocessor = MockPostprocessor()
     project = TEST_PROJECT
     artifacts_root = Path(tmpdir)
+    mocked_paths = WorkerPaths(
+        filesystem=Path(""), artifacts=artifacts_root, workdir=Path("")
+    )
     doc_routes = {f"{str(i) * 4}-doc-{i}": f"root-{i}" for i in range(3)}
     # When
     routes, errors = postprocess_act(
-        INFERENCE_RESULTS,
-        doc_routes,
-        postprocessor,
-        args,
-        artifacts_root=artifacts_root,
+        INFERENCE_RESULTS, doc_routes, postprocessor, args, paths=mocked_paths
     )
     # Then
     assert not errors
@@ -98,7 +98,7 @@ def test_postprocess_act(tmpdir: Path) -> None:
             manifest["transcription"]
         )
         assert manifest_entry.confidence == 1
-        assert manifest_entry.input
+        assert manifest_entry.fingerprint
         transcription_path = d / "transcription.json"
         assert transcription_path.exists()
         transcription = Transcription.model_validate_json(
@@ -113,6 +113,9 @@ def test_postprocess_act_reports_errors(tmpdir: Path) -> None:
     args = ASRArgs(project=TEST_PROJECT, docs=[], batch_size=2, language=DS_ENGLISH)
     postprocessor = MockFailingPostprocessor()
     artifacts_root = Path(tmpdir)
+    mocked_paths = WorkerPaths(
+        filesystem=Path(""), artifacts=artifacts_root, workdir=Path("")
+    )
     doc_routes = [(f"{str(i) * 4}-doc-{i}", f"root-{i}") for i in range(1)]
     seg_res = ASRResult(
         index=SegmentIndex(audio=0),
@@ -122,7 +125,7 @@ def test_postprocess_act_reports_errors(tmpdir: Path) -> None:
     res = [seg_res]
     # When
     successes, errors = postprocess_act(
-        res, doc_routes, postprocessor, args, artifacts_root=artifacts_root
+        res, doc_routes, postprocessor, args, paths=mocked_paths
     )
     # Then
     assert not successes

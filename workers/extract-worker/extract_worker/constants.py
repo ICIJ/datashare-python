@@ -2,6 +2,8 @@ from enum import StrEnum
 
 from extract_core import Device, PipelineType
 
+DOC_EMBEDDING_WORKFLOW_NAME = "extract.embed"
+
 MARKDOWN_METADATA_KEY = "extract.markdown"
 MARKDOWN_DIRNAME = "markdown"
 

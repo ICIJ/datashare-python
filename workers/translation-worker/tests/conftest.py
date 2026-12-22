@@ -21,7 +21,6 @@ from datashare_python.conftest import (  # noqa: F401
     test_task_client_session,
     test_temporal_client,
     test_temporal_client_session,
-    test_worker_config,
 )
 from datashare_python.objects import DatashareLanguage, Document, WorkerPaths
 from datashare_python.types_ import TemporalClient
@@ -35,7 +34,7 @@ from translation_worker.workflows import TaskQueue
 
 
 @pytest.fixture(scope="session")
-def test_worker_config(tmp_path_factory: TempPathFactory) -> TranslationWorkerConfig:  # noqa: ANN001, ARG001, F811
+def test_worker_config(tmp_path_factory: TempPathFactory) -> TranslationWorkerConfig:
     tmp_path = tmp_path_factory.mktemp("test-")
     filesystem = tmp_path / "audios"
     filesystem.mkdir()

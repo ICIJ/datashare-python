@@ -8,7 +8,13 @@ from typing import Any, cast
 
 from aiostream.stream import chain
 from datashare_python.dependencies import lifespan_es_client, lifespan_worker_config
-from datashare_python.objects import DatashareLanguage, Document, Language, Translation
+from datashare_python.objects import (
+    DatashareLanguage,
+    Document,
+    Language,
+    Translation,
+    WorkerPaths,
+)
 from datashare_python.types_ import AsyncProgressRateHandler
 from datashare_python.utils import (
     ActivityWithProgress,
@@ -16,6 +22,7 @@ from datashare_python.utils import (
     config_cache_key,
     publish_and_consume,
     to_raw_async_progress,
+    update_manifests,
 )
 from elasticsearch.helpers import async_bulk
 from icij_common.es import (
@@ -43,7 +50,8 @@ from .dependencies import lifespan_sentence_splitter_cache, lifespan_translator_
 from .objects import (
     SentenceBatcher,
     SentenceSplitterConfig,
-    TranslationConfig,
+    TranslationArgs,
+    TranslationManifestEntry,
     TranslatorConfig,
 )
 from .processors import SentenceSplitter, Translator
@@ -98,8 +106,7 @@ class TranslationActivities(ActivityWithProgress):
         *,
         source: DatashareLanguage,
         target: Language,
-        config: TranslationConfig,
-        project: str,
+        args: TranslationArgs,
         progress: AsyncProgressRateHandler | None = None,
     ) -> int:
         es_client = lifespan_es_client()
@@ -107,14 +114,14 @@ class TranslationActivities(ActivityWithProgress):
         logger.debug("loading %s -> %s translator...", source, target)
         translator_factory = partial(
             _load_translator_from_config,
-            config=config.translator,
+            config=args.config.translator,
             source=source,
             target=target,
             worker_config=worker_config,
         )
-        translator_key = config_cache_key(config.translator)
+        translator_key = config_cache_key(args.config.translator)
         translator_cache = lifespan_translator_cache()
-        splitter_config = config.sentence_splitter_for(source)
+        splitter_config = args.config.sentence_splitter_for(source)
         splitter_factory = partial(
             _load_splitter_from_config, config=splitter_config, language=source
         )
@@ -130,13 +137,12 @@ class TranslationActivities(ActivityWithProgress):
                 logger.info("translating %s batches...", len(batches))
                 n_translated = await translate_docs_act(
                     batches,
-                    project=project,
+                    args=args,
                     es_client=es_client,
                     progress=progress,
                     worker_config=worker_config,
                     translator=translator,
                     sentence_splitter=sentence_splitter,
-                    sentence_batcher=config.sentence_batcher,
                 )
         logger.info("done translating !")
         return n_translated
@@ -220,31 +226,32 @@ async def create_translation_batches_act(
 async def translate_docs_act(
     batches: list[Batch],
     *,
-    project: str,
+    args: TranslationArgs,
     translator: Translator,
     sentence_splitter: SentenceSplitter,
     worker_config: TranslationWorkerConfig,
     es_client: ESClient,
     progress: AsyncProgressRateHandler | None = None,  # noqa: F821
-    sentence_batcher: SentenceBatcher = SentenceBatcher.BY_LENGTH,
 ) -> int:
     # TODO: this should not happen
     es_queue = asyncio.Queue()
     publisher = _translate_and_queue(
         batches,
         es_queue,
-        project,
+        args.project,
         translator,
         sentence_splitter,
         worker_config,
         es_client,
         progress,
-        sentence_batcher,
+        args.config.sentence_batcher,
     )
     publisher = asyncio.create_task(publisher)
     publisher_callback = lambda: es_queue.put_nowait(None)  # noqa: E731
     consumer = asyncio.create_task(
-        _write_translations_to_es(es_client, queue=es_queue, project=project)
+        _write_translations_to_es(
+            es_client, queue=es_queue, paths=worker_config.paths, args=args
+        )
     )
     n_docs, _ = await publish_and_consume(
         publisher, publisher_callback, consumer=consumer
@@ -387,8 +394,9 @@ def _pop_translated_docs(
 
 
 async def _write_translations_to_es(
-    es_client: ESClient, queue: asyncio.Queue, project: str
+    es_client: ESClient, queue: asyncio.Queue, paths: WorkerPaths, args: TranslationArgs
 ) -> None:
+    manifest_entry = TranslationManifestEntry.complete(args)
     while True:
         translated_docs = await queue.get()
         if translated_docs is None:
@@ -396,7 +404,9 @@ async def _write_translations_to_es(
             queue.task_done()
             return
         logger.debug("writing translations to the index..")
-        await _update_docs_translation(es_client, translated_docs, project=project)
+        doc_ids = [doc.id for doc, _ in translated_docs]
+        await _update_docs_translation(es_client, translated_docs, project=args.project)
+        update_manifests(paths, doc_ids, project=args.project, entry=manifest_entry)
         logger.debug("translation written !")
         queue.task_done()
 

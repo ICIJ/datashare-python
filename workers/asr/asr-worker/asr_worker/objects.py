@@ -51,8 +51,9 @@ class ASRArgs(TaskArgs):
     batch_size: int
     indexing: ASRIndexingConfig = Field(default_factory=ASRIndexingConfig)
 
-    def as_manifest_task_input(self) -> dict[str, Any]:
-        as_entry = super().as_manifest_task_input()
+    def as_fingerprint(self) -> dict[str, Any]:
+        as_entry = super()._as_fingerprint()
+        as_entry.pop("project")
         as_entry.pop("docs")
         return as_entry
 

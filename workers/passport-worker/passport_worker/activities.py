@@ -105,15 +105,15 @@ class PassportDetectionActivities(ActivityWithProgress):
     ) -> PreprocessingBatches:
         es_client = lifespan_es_client()
         worker_config = cast(PassportWorkerConfig, lifespan_worker_config())
-        workdir = worker_config.paths.workdir
-        output_root = activity_workdir(workdir, project, act_context=True)
+        paths = worker_config.paths
+        output_root = activity_workdir(paths, project, act_context=True)
         output_root.mkdir(parents=True, exist_ok=True)
         target_n_pages_per_batch = worker_config.preprocessing.target_n_pages_per_batch
         return await create_preprocessing_batches_act(
             docs,
             project,
             es_client,
-            worker_config.paths,
+            paths,
             target_n_pages_per_batch,
             output_root=output_root,
         )
@@ -130,7 +130,7 @@ class PassportDetectionActivities(ActivityWithProgress):
         ] = None,
     ) -> tuple[Path, Path]:
         worker_config = cast(PassportWorkerConfig, lifespan_worker_config())
-        workdir = worker_config.paths.workdir
+        paths = worker_config.paths
         logger.info("loading image preprocessor...")
         cache = lifespan_image_preprocessor_cache()
         cache_key = config_cache_key(config)
@@ -139,7 +139,7 @@ class PassportDetectionActivities(ActivityWithProgress):
         )
         # We cache processing at the config level, we ignore package updates,
         # to discard the cache we just need to disable it in the args to overwrite
-        pages_root = activity_workdir(workdir, project, caching_key=cache_key)
+        pages_root = activity_workdir(paths, project, caching_key=cache_key)
         pages_root.mkdir(parents=True, exist_ok=True)
         executor = worker_config.to_image_preprocessing_executor()
         chunk_size = worker_config.preprocessing.images.chunk_size
@@ -150,7 +150,7 @@ class PassportDetectionActivities(ActivityWithProgress):
             logger.info("loaded image preprocessor !")
             success, errors = preprocess_images_act(
                 batch,
-                worker_config.paths,
+                paths,
                 force_reprocessing=force_reprocessing,
                 output_root=pages_root,
                 image_preprocessor=image_preprocessor,
@@ -159,7 +159,7 @@ class PassportDetectionActivities(ActivityWithProgress):
                 event_loop=self._event_loop,
                 progress=progress,
             )
-        res_root = activity_workdir(workdir, project)
+        res_root = activity_workdir(paths, project)
         res_root.mkdir(parents=True, exist_ok=True)
         successes_path = res_root / "pages.jsonl"
         successes_path.write_text("\n".join(p.model_dump_json() for p in success))
@@ -185,10 +185,10 @@ class PassportDetectionActivities(ActivityWithProgress):
         pdf_converter_factory = async_enter_cm(
             partial(PDFConverter.from_config, config.pdf_converter)
         )
-        workdir = worker_config.paths.workdir
+        paths = worker_config.paths
         # We cache processing at the config level, we ignore package updates,
         # to discard the cache we just need to disable it in the args to overwrite
-        pdfs_root = activity_workdir(workdir, project, caching_key=cache_key)
+        pdfs_root = activity_workdir(paths, project, caching_key=cache_key)
         pdfs_root.mkdir(parents=True, exist_ok=True)
         async with cache.async_get_or_cache_resource(
             cache_key, pdf_converter_factory
@@ -196,13 +196,13 @@ class PassportDetectionActivities(ActivityWithProgress):
             successes, errors = await convert_to_pdfs_act(
                 batch,
                 pdf_converter,
-                worker_config.paths,
+                paths,
                 config.max_concurrency,
                 output_root=pdfs_root,
                 force_reprocessing=force_reprocessing,
                 progress=progress,
             )
-        res_root = activity_workdir(workdir, project, act_context=True)
+        res_root = activity_workdir(paths, project, act_context=True)
         res_root.mkdir(parents=True, exist_ok=True)
         pdf_paths = res_root / "pdfs.jsonl"
         async with async_open(pdf_paths, "w") as f:
@@ -226,7 +226,7 @@ class PassportDetectionActivities(ActivityWithProgress):
     ) -> tuple[Path, Path]:
         worker_config = cast(PassportWorkerConfig, lifespan_worker_config())
         worker_pdf_config = worker_config.preprocessing.pdfs.preprocessing
-        workdir = worker_config.paths.workdir
+        paths = worker_config.paths
         logger.info("loading pdf preprocessor...")
         # We don't cache the pdf preprocessor, it's lightweight
         extras = worker_pdf_config.resolve_preprocessor_extras(config)
@@ -234,17 +234,17 @@ class PassportDetectionActivities(ActivityWithProgress):
         # We cache processing at the config level, we ignore package updates,
         # to discard the cache we just need to disable it in the args to overwrite
         result_cache_key = config_cache_key(config)
-        output_root = activity_workdir(workdir, project, caching_key=result_cache_key)
+        output_root = activity_workdir(paths, project, caching_key=result_cache_key)
         output_root.mkdir(parents=True, exist_ok=True)
         successes, errors = await preprocess_pdfs_act(
             pdf_preprocessor,
             batch,
-            worker_config.paths,
+            paths,
             output_root=output_root,
             force_reprocessing=force_reprocessing,
             progress=progress,
         )
-        res_root = activity_workdir(workdir, project, act_context=True)
+        res_root = activity_workdir(paths, project, act_context=True)
         res_root.mkdir(parents=True, exist_ok=True)
         pdf_paths = res_root / "pdfs.jsonl"
         async with async_open(pdf_paths, "w") as f:
@@ -269,7 +269,7 @@ class PassportDetectionActivities(ActivityWithProgress):
         batch_size = worker_config.inference.batch_size
         batches_per_task = worker_config.inference.batches_per_task
         paths = worker_config.paths
-        output_root = activity_workdir(paths.workdir, project)
+        output_root = activity_workdir(paths, project)
         output_root.mkdir(parents=True, exist_ok=True)
         return await create_inference_batches_act(
             batches,
@@ -294,15 +294,15 @@ class PassportDetectionActivities(ActivityWithProgress):
         worker_config = cast(PassportWorkerConfig, lifespan_worker_config())
         batch_size = worker_config.inference.batch_size
         passport_detector_config = args.config.inference.passport_detector
-        passport_detector_config = passport_detector_config.resolve(worker_config.paths)
+        paths = worker_config.paths
+        passport_detector_config = passport_detector_config.resolve(paths)
         detector = PassportDetector.from_config(passport_detector_config)
         # TODO: reactivate detector caching
         # passport_detector_key = config_cache_key(passport_detector_config)
         # passport_detector_factory = enter_cm(
         #     partial(PassportDetector.from_config, passport_detector_config)
         # )
-        workdir = worker_config.paths.workdir
-        res_root = activity_workdir(workdir, args.project, act_context=True)
+        res_root = activity_workdir(paths, args.project, act_context=True)
         res_root.mkdir(parents=True, exist_ok=True)
         # cache = lifespan_passport_detector_cache()
         # with cache.get_or_cache_resource(
@@ -313,7 +313,7 @@ class PassportDetectionActivities(ActivityWithProgress):
             res = await detect_passports_act(
                 batch,
                 passport_detector,
-                worker_config.paths,
+                paths,
                 args,
                 batch_size=batch_size,
                 progress=progress,

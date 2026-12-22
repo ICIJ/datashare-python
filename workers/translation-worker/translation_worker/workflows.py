@@ -40,7 +40,7 @@ class TranslationWorkflow(WorkflowWithProgress):
 
         # Translate
         translation_args = [
-            (b, source, target, args.config, args.project)
+            (b, source, target, args)
             for source, languages_batches in per_language_batches
             for b in batches(languages_batches, batch_size=batches_per_worker)
         ]

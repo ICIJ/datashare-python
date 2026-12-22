@@ -1,6 +1,8 @@
 from abc import ABC
 
-from .objects import ArtifactType, DocArtifact
+from datashare_python.objects import ArtifactType, ManifestEntry
+
+from .objects import DocArtifact
 
 
 class DatashareError(Exception, ABC): ...
@@ -32,12 +34,27 @@ class InvalidManifest(DatashareError):
         super().__init__(msg)
 
 
+class ManifestUpdateFailure(DatashareError):
+    def __init__(self, doc_id: str):
+        self.doc_id = doc_id
+        msg = f"failed to update manifest for {self.doc_id}"
+        super().__init__(msg)
+
+
 class ArtifactNotFound(DatashareError):
-    def __init__(self, doc_id: str, artifact_type: type[DocArtifact] | ArtifactType):
-        name = (
-            artifact_type.__name__
-            if isinstance(artifact_type, type)
-            else artifact_type.value
-        )
+    def __init__(
+        self,
+        doc_id: str,
+        artifact_type: type[DocArtifact] | type[ManifestEntry] | ArtifactType,
+    ):
+        match artifact_type:
+            case type() if issubclass(artifact_type, ManifestEntry):
+                name = artifact_type.registered_name
+            case type() if issubclass(artifact_type, DocArtifact):
+                name = artifact_type.type
+            case ArtifactType():
+                name = artifact_type.value
+            case _:
+                raise TypeError(f"invalid artifact type {artifact_type}")
         msg = f"could not find {name} for {doc_id}"
         super().__init__(msg)
