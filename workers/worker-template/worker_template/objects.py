@@ -1,3 +1,5 @@
+from typing import Any
+
 import pycountry
 from datashare_python.objects import DatashareLanguage, DatashareModel, TaskArgs
 from pydantic import Field
@@ -33,6 +35,11 @@ class TranslateAndClassifyArgs(TaskArgs):
     project: str
     language: DatashareLanguage
     config: TranslateAndClassifyConfig = TranslateAndClassifyConfig()
+
+    def as_fingerprint(self) -> dict[str, Any]:
+        fingerprint = self._as_fingerprint()
+        fingerprint.pop("project", None)
+        return fingerprint
 
 
 class TranslateAndClassifyResponse(DatashareModel):

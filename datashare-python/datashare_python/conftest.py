@@ -29,10 +29,15 @@ from datashare_python.config import (
     WorkerConfig,
 )
 from datashare_python.discovery import discover
-from datashare_python.objects import Document, TaskState
+from datashare_python.exceptions import ArtifactNotFound
+from datashare_python.objects import Document, ManifestEntry, TaskState, WorkerPaths
 from datashare_python.task_client import DatashareTaskClient
 from datashare_python.types_ import TemporalClient
-from datashare_python.utils import PYDANTIC_DATA_CONVERTER, activity_defn
+from datashare_python.utils import (
+    PYDANTIC_DATA_CONVERTER,
+    activity_defn,
+    read_manifest_entry,
+)
 from datashare_python.worker import create_worker_id, worker_context
 
 try:
@@ -205,7 +210,7 @@ async def test_es_client(test_es_client_session: ESClient) -> ESClient:
     with contextlib.suppress(NotFoundError):
         await es.indices.delete(index=TEST_PROJECT)
     with contextlib.suppress(NotFoundError):
-        await es.indices.delete(index=f"{TEST_PROJECT}-embeddings")
+        await es.indices.delete(index=embedding_index)
     await es.indices.create(index=TEST_PROJECT, body=_INDEX_BODY)
     await es.indices.create(index=embedding_index, body=_EMBEDDING_INDEX_BODY)
     return es
@@ -447,6 +452,16 @@ def dev_worker_context(
         )
     )
     return cm
+
+
+def has_manifest_entry(
+    paths: WorkerPaths, entry_type: type[ManifestEntry], *, doc_id: str, project: str
+) -> bool:
+    try:
+        read_manifest_entry(paths, entry_type, doc_id=doc_id, project=project)
+    except ArtifactNotFound:
+        return False
+    return True
 
 
 @asynccontextmanager

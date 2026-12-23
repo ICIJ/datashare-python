@@ -2,6 +2,7 @@ import json
 import re
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock, PropertyMock
 
 import pytest
@@ -21,6 +22,7 @@ from datashare_python.objects import (
     FilesystemPagination,
     ManifestEntry,
     Pages,
+    StructureManifestEntry,
     Task,
     TaskArgs,
     TaskState,
@@ -28,10 +30,15 @@ from datashare_python.objects import (
 )
 
 
-class MockedManifestEntry(ManifestEntry): ...
+class MockedManifestEntry(ManifestEntry):
+    @classmethod
+    def key(cls) -> str:
+        return "mocked"
 
 
-class MockedArgs(TaskArgs): ...
+class MockedArgs(TaskArgs):
+    def as_fingerprint(self) -> dict[str, Any]:
+        return self._as_fingerprint()
 
 
 def test_task_ser() -> None:
@@ -268,3 +275,18 @@ def test_datashare_languages() -> None:
         ds_language = ta.validate_python(language)
         # Then
         assert isinstance(ds_language, DatashareLanguage)
+
+
+def test_manifest_entry_deser_backward_compatibility() -> None:
+    # Given
+    serialized = {
+        "status": "complete",
+        "taskId": "some-tasks",
+        "taskInput": {"project": TEST_PROJECT},
+        "pages": {"total": 3, "pagination": {"type": "filesystem"}},
+    }
+    serialized = json.dumps(serialized)
+    # When
+    deserialized = StructureManifestEntry.model_validate_json(serialized)
+    # Then
+    assert isinstance(deserialized, ManifestEntry)

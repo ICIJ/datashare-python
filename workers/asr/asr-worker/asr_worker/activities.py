@@ -96,11 +96,11 @@ class ASRActivities(ActivityWithProgress):
     ) -> list[Path]:
         es_client = lifespan_es_client()
         worker_config = lifespan_worker_config()
-        workdir = worker_config.paths.workdir
-        output_dir = activity_workdir(workdir, project)
+        paths = worker_config.paths
+        output_dir = activity_workdir(paths, project)
         output_dir.mkdir(parents=True, exist_ok=True)
         batch_paths = [
-            p.relative_to(workdir)
+            p.relative_to(paths.workdir)
             async for p in search_audios_act(
                 project,
                 worker_config.paths,
@@ -128,9 +128,9 @@ class ASRActivities(ActivityWithProgress):
 
         worker_config = cast(ASRWorkerConfig, lifespan_worker_config())
         paths = worker_config.paths
-        workdir = paths.workdir
-        output_dir = activity_workdir(workdir, project)
+        output_dir = activity_workdir(paths, project)
         output_dir.mkdir(parents=True, exist_ok=True)
+        workdir = paths.workdir
         audio_batch = workdir / audio_batch
         preprocessor_factory = enter_cm(partial(Preprocessor.from_config, config))
         preprocessor_key = config_cache_key(config)
@@ -142,7 +142,7 @@ class ASRActivities(ActivityWithProgress):
             batches, errors, audio_routes = preprocess_act(
                 preprocessor, audios, worker_config, output_dir=output_dir
             )
-        res_root = activity_workdir(workdir, project)
+        res_root = activity_workdir(paths, project)
         res_root.mkdir(parents=True, exist_ok=True)
         batch_files = []
         for batch_i, batch in enumerate(batches):
@@ -174,8 +174,9 @@ class ASRActivities(ActivityWithProgress):
         if progress is not None:
             progress = to_raw_async_progress(progress, max_progress=n_batches)
         worker_config = cast(ASRWorkerConfig, lifespan_worker_config())
-        workdir = worker_config.paths.workdir
-        output_dir = activity_workdir(workdir, project)
+        paths = worker_config.paths
+        workdir = paths.workdir
+        output_dir = activity_workdir(paths, project)
         output_dir.mkdir(parents=True, exist_ok=True)
         batches = (workdir / p for p in batches)
         batches = (read_jsonl_as(b, FSProcessedSegment) for b in batches)
@@ -220,8 +221,8 @@ class ASRActivities(ActivityWithProgress):
         import caul.tasks  # noqa: F401, PLC0415
 
         worker_config = lifespan_worker_config()
-        workdir = worker_config.paths.workdir
-        artifacts_root = worker_config.paths.artifacts
+        paths = worker_config.paths
+        workdir = paths.workdir
         n_batches = len(inference_results)
         inference_results = (
             ASRResult.model_validate_json((workdir / p).read_text())
@@ -242,11 +243,11 @@ class ASRActivities(ActivityWithProgress):
                 audio_routes,
                 postprocessor,
                 args,
-                artifacts_root=artifacts_root,
+                paths=worker_config.paths,
                 event_loop=self._event_loop,
                 progress=progress,
             )
-        output_dir = activity_workdir(workdir, args.project)
+        output_dir = activity_workdir(paths, args.project)
         output_dir.mkdir(parents=True, exist_ok=True)
         successes_path = output_dir / "routes.jsonl"
         successes_path.write_text(json.dumps(success))
@@ -297,9 +298,9 @@ class ASRActivities(ActivityWithProgress):
         ] = None,
     ) -> ASRResponse:
         worker_config = cast(ASRWorkerConfig, lifespan_worker_config())
-        roots = worker_config.paths
+        paths = worker_config.paths
         logger.info("aggregating result!")
-        report = await aggregate_results_act(batches, errors, project, roots)
+        report = await aggregate_results_act(batches, errors, project, paths)
         return report
 
 

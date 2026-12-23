@@ -1,12 +1,15 @@
+import contextlib
 import mimetypes
 import shutil
 import uuid
 from collections.abc import AsyncGenerator
 from pathlib import Path
+from typing import Any
 
 import datashare_python
 import pytest
 from _pytest.tmpdir import TempPathFactory
+from anthropic import NotFoundError
 from datashare_python.config import (
     DatashareClientConfig,
     ESClientConfig,
@@ -15,6 +18,7 @@ from datashare_python.config import (
     TemporalClientConfig,
 )
 from datashare_python.conftest import (  # noqa: F401
+    ES_SETTINGS,
     TEST_PROJECT,
     clear_dirs,
     dev_worker_context,
@@ -59,6 +63,15 @@ from extract_worker.config import (
     MarkdownInferenceWorkerConfig,
 )
 from extract_worker.constants import (
+    CHUNK_DOC_ID,
+    CHUNK_EMBEDDING,
+    CHUNK_HEADINGS,
+    CHUNK_ID,
+    CHUNK_INDEX,
+    CHUNK_MODEL,
+    CHUNK_PAGE,
+    CHUNK_ROOT_DOCUMENT,
+    CHUNK_TEXT,
     DEFAULT_EMBEDDING_MODEL,
     DEFAULT_EMBEDDING_MODEL_REVISION,
     TaskQueue,
@@ -71,6 +84,8 @@ mimetypes.init()
 
 
 TEST_EMBEDDING_DIM = 64
+TINY_EMBEDDING_DIM = 4
+
 
 PAGE_SEP = '\n<div style="page-break-after: always;"></div>\n'
 
@@ -235,7 +250,7 @@ def _write_structure_artifact(
         artifact=md_path,
         manifest_entry=StructureManifestEntry.complete(args=args, pages=pages),
     )
-    write_artifact(paths.artifacts, artifact)
+    write_artifact(paths, artifact)
 
 
 @pytest.fixture
@@ -405,3 +420,43 @@ def test_md_converter() -> DocumentConverter:
 @pytest.fixture(scope="session")
 def chunk_index(test_worker_config: ExtractWorkerConfig) -> str:
     return test_worker_config.embedding.index_name(TEST_PROJECT)
+
+
+def embeddings_index_body(dim: int) -> dict[str, Any]:
+    body = {
+        "settings": ES_SETTINGS,
+        "mappings": {
+            "dynamic": "strict",
+            "properties": {
+                CHUNK_INDEX: {"type": "integer"},
+                CHUNK_ID: {"type": "keyword"},
+                CHUNK_DOC_ID: {"type": "keyword"},
+                CHUNK_EMBEDDING: {
+                    "type": "dense_vector",
+                    "dims": dim,
+                    "index": True,
+                    "similarity": "cosine",
+                },
+                CHUNK_HEADINGS: {"type": "text"},
+                CHUNK_MODEL: {"type": "keyword"},
+                CHUNK_PAGE: {"type": "integer"},
+                CHUNK_ROOT_DOCUMENT: {"type": "keyword"},
+                CHUNK_TEXT: {
+                    "type": "text",
+                    "index_options": "offsets",
+                    "analyzer": "folding",
+                },
+            },
+        },
+    }
+    return body
+
+
+@pytest.fixture
+async def tiny_embedding_index(test_es_client: ESClient) -> None:  # noqa: F811
+    index = f"{TEST_PROJECT}-embeddings"
+    with contextlib.suppress(NotFoundError):
+        await test_es_client.indices.delete(index=index)
+    await test_es_client.indices.create(
+        index=index, body=embeddings_index_body(TINY_EMBEDDING_DIM)
+    )

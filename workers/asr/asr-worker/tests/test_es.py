@@ -63,7 +63,6 @@ async def test_search_audio_paths_act(  # noqa: PLR0917
 def with_transcribed_docs(
     with_audio_docs: list[Document], test_worker_config: ASRWorkerConfig
 ) -> list[tuple[Document, str]]:
-    artifacts_root = test_worker_config.paths.artifacts
     transcriptions = []
     args = ASRArgs(project=TEST_PROJECT, docs=[], batch_size=2, language=DS_ENGLISH)
     manifest_entry = TranscriptionManifestEntry.complete(args, confidence=1.0)
@@ -77,7 +76,7 @@ def with_transcribed_docs(
         transcription = f"transcription_{doc_i}"
         transcriptions.append(transcription)
         asr_result = ASRResult(transcription=[(0, 1, transcription)])
-        write_transcription(asr_result, artifact_factory, artifacts_root)
+        write_transcription(asr_result, artifact_factory, test_worker_config.paths)
     return list(zip(with_audio_docs, transcriptions, strict=True))
 
 

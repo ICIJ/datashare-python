@@ -220,9 +220,10 @@ class PassportDetectionArgs(TaskArgs):
     docs: list[DocId] | DocumentSearchQuery | None
     config: PassportDetectionConfig = Field(default_factory=PassportDetectionConfig)
 
-    def as_manifest_task_input(self) -> dict[str, Any]:
-        as_entry = super().as_manifest_task_input()
+    def as_fingerprint(self) -> dict[str, Any]:
+        as_entry = super()._as_fingerprint()
         as_entry.pop("docs")
+        as_entry.pop("project")
         return as_entry
 
 
@@ -232,6 +233,13 @@ class PassportExportArgs(TaskArgs):
     format: ExportFormat = ExportFormat.CSV
     docs: list[DocId] | DocumentSearchQuery | None = None
 
+    def as_fingerprint(self) -> dict[str, Any]:
+        fingerprint = self._as_fingerprint()
+        fingerprint.pop("docs")
+        fingerprint.pop("project")
+        fingerprint.pop("output_path")
+        return fingerprint
+
 
 class PreprocessingBatches(BaseModel):
     to_pdf: Batches
@@ -239,8 +247,10 @@ class PreprocessingBatches(BaseModel):
     pdfs: Batches
 
 
-@ManifestEntry.register(ArtifactType.PASSPORTS)
-class PassportManifestEntry(ManifestEntry): ...
+class PassportManifestEntry(ManifestEntry):
+    @classmethod
+    def key(cls) -> str:
+        return ArtifactType.PASSPORTS.value
 
 
 class PassportArtifact(DocArtifact):

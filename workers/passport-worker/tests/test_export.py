@@ -54,7 +54,7 @@ def artifact_dir_with_passports(
             manifest_entry=manifest_entry,
             artifact=Passports(pages=passport_pages).model_dump_json().encode(),
         )
-        write_artifact(paths.artifacts, passport_artifact)
+        write_artifact(paths, passport_artifact)
     return paths, populate_es
 
 

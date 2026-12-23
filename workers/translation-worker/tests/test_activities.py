@@ -2,11 +2,18 @@ from collections.abc import AsyncGenerator, Callable, Iterable, Sequence
 from contextlib import asynccontextmanager
 from functools import partial
 from typing import Any, Self, TypeVar
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from _pytest.monkeypatch import MonkeyPatch
-from datashare_python.objects import DatashareLanguage, Document, Language, Translation
+from datashare_python.conftest import clear_dirs, has_manifest_entry
+from datashare_python.objects import (
+    DatashareLanguage,
+    Document,
+    Language,
+    Translation,
+)
+from datashare_python.utils import read_manifest_entry
 from icij_common.es import (
     DOC_CONTENT,
     DOC_EXTRACTION_LEVEL,
@@ -19,6 +26,7 @@ from icij_common.es import (
     ESSort,
 )
 from icij_common.registrable import RegistrableConfig
+from temporalio import activity
 
 from tests.conftest import (
     DOC_ID_1,
@@ -49,10 +57,31 @@ from translation_worker.objects import (
     ArgosTranslatorConfig,
     DefaultSentenceSplitterConfig,
     SentenceBatcher,
+    TranslationArgs,
+    TranslationConfig,
+    TranslationManifestEntry,
     TranslationModel,
     untranslated_query,
 )
 from translation_worker.processors import SentenceSplitter, Translator
+
+_DEFAULT_FINGERPRINT = {
+    "config": {
+        "sentenceSplitter": {"maxLength": None, "model": "RULES"},
+        "languageSentenceSplitters": {
+            "th": {
+                "maxLength": None,
+                "modelRef": "sat-3l-sm",
+                "device": None,
+                "model": "SAT",
+            }
+        },
+        "sentenceBatcher": "BY_LENGTH",
+        "translator": {"beamSize": 2, "lengthPenalty": 0.2, "model": "ARGOS"},
+    },
+    "targetLanguage": "ENGLISH",
+    "maxDocs": None,
+}
 
 
 class MockESClient(ESClient):
@@ -383,10 +412,11 @@ async def test_translate_docs_act__returns_zero_for_empty_batch(
     translator = MockTranslator(translations)
     sentence_splitter = MockSentenceSplitter(sentences)
     es_client = MockESClient([FR_DOC_1, FR_DOC_2])
+    args = TranslationArgs(project=TEST_PROJECT, target_language=DS_ENGLISH)
     # When
     n_translated = await translate_docs_act(
         batches,
-        project=TEST_PROJECT,
+        args=args,
         es_client=es_client,
         worker_config=worker_config,
         translator=translator,
@@ -413,31 +443,55 @@ async def _capturing_es_update(
     captured.extend(translated_docs)
 
 
+def _temporal_activity_mock(monkeypatch: MonkeyPatch) -> MagicMock:
+    monkeypatch.setattr(activity, "in_activity", lambda: True)
+    mocked_info = MagicMock()
+    mocked_info.workflow_id = "some_task_id"
+    monkeypatch.setattr(activity, "info", lambda: mocked_info)
+
+
 async def test_translate_docs_act__returns_count_of_unique_docs_translated(
     monkeypatch: MonkeyPatch, test_worker_config: TranslationWorkerConfig
 ) -> None:
     # Given
     worker_config = test_worker_config
+    worker_paths = worker_config.paths
     batches = [[DOC_ID_1, DOC_ID_2]]
     sentences = [[FR_DOC_1_TEXT], [FR_DOC_2_TEXT]]
     translations = [EN_DOC_1_TEXT, EN_DOC_2_TEXT]
     translator = MockTranslator(translations)
     sentence_splitter = MockSentenceSplitter(sentences)
     monkeypatch.setattr(activities, "_update_docs_translation", _do_nothing_es_update)
+    _temporal_activity_mock(monkeypatch)
     es_client = MockESClient([FR_DOC_1, FR_DOC_2])
+    args = TranslationArgs(project=TEST_PROJECT, target_language=DS_ENGLISH)
+    for doc_id in [DOC_ID_1, DOC_ID_2]:
+        assert not has_manifest_entry(
+            worker_paths, TranslationManifestEntry, doc_id=doc_id, project=TEST_PROJECT
+        )
     # When
     with translator.load_cm(
-        source=DS_ENGLISH, target=DS_ENGLISH, worker_config=worker_config
+        source=DS_FRENCH, target=DS_ENGLISH, worker_config=worker_config
     ):
         n_translated = await translate_docs_act(
             batches,
-            project=TEST_PROJECT,
+            args=args,
             es_client=es_client,
             worker_config=worker_config,
             translator=translator,
             sentence_splitter=sentence_splitter,
         )
+
     # Then
+    expected_manifest_entry = TranslationManifestEntry.complete(args)
+    for doc_id in [DOC_ID_1, DOC_ID_2]:
+        entry = read_manifest_entry(
+            worker_paths,
+            TranslationManifestEntry,
+            doc_id=doc_id,
+            project=TEST_PROJECT,
+        )
+        assert entry == expected_manifest_entry
     assert n_translated == 2
 
 
@@ -445,7 +499,9 @@ async def test_translate_docs_act__sentences_from_same_doc_count_as_one(
     monkeypatch: MonkeyPatch, test_worker_config: TranslationWorkerConfig
 ) -> None:
     # Given
+    clear_dirs(test_worker_config)
     worker_config = test_worker_config
+    worker_paths = worker_config.paths
     batches = [[DOC_ID_1]]
     sentences = [[FR_DOC_1_TEXT, FR_DOC_2_TEXT]]
     translations = [EN_DOC_1_TEXT, EN_DOC_2_TEXT]
@@ -454,18 +510,25 @@ async def test_translate_docs_act__sentences_from_same_doc_count_as_one(
     monkeypatch.setattr(activities, "_update_docs_translation", _do_nothing_es_update)
     es_client = MockESClient([FR_DOC_1])
     # When
+    assert not has_manifest_entry(
+        worker_paths, TranslationManifestEntry, doc_id=DOC_ID_1, project=TEST_PROJECT
+    )
     with translator.load_cm(
         source=DS_ENGLISH, target=DS_ENGLISH, worker_config=worker_config
     ):
         n_translated = await translate_docs_act(
             batches,
-            project=TEST_PROJECT,
+            args=TranslationArgs(project=TEST_PROJECT, target_language=DS_ENGLISH),
             es_client=es_client,
             worker_config=worker_config,
             translator=translator,
             sentence_splitter=sentence_splitter,
         )
     # Then
+    entry = read_manifest_entry(
+        worker_paths, TranslationManifestEntry, doc_id=DOC_ID_1, project=TEST_PROJECT
+    )
+    assert entry is not None
     assert n_translated == 1
 
 
@@ -474,6 +537,7 @@ async def test_translate_docs_act__es_update(
 ) -> None:
     # Given
     worker_config = test_worker_config
+    worker_paths = worker_config.paths
     batches = [[DOC_ID_1]]
     sentences = [[FR_DOC_1_TEXT, FR_DOC_2_TEXT]]
     translations = [EN_DOC_1_TEXT, EN_DOC_2_TEXT]
@@ -483,13 +547,14 @@ async def test_translate_docs_act__es_update(
     update_doc = partial(_capturing_es_update, captured=captured)
     monkeypatch.setattr(activities, "_update_docs_translation", update_doc)
     es_client = MockESClient([FR_DOC_1])
+    args = TranslationArgs(project=TEST_PROJECT, target_language=DS_ENGLISH)
     # When
     with translator.load_cm(
         source=DS_FRENCH, target=DS_ENGLISH, worker_config=worker_config
     ):
         n_translated = await translate_docs_act(
             batches,
-            project=TEST_PROJECT,
+            args=args,
             es_client=es_client,
             worker_config=worker_config,
             translator=translator,
@@ -506,6 +571,10 @@ async def test_translate_docs_act__es_update(
         content="Hello Goodbye",
     )
     expected = (Document.from_es(FR_DOC_1), expected_translation)
+    entry = read_manifest_entry(
+        worker_paths, TranslationManifestEntry, doc_id=DOC_ID_1, project=TEST_PROJECT
+    )
+    assert entry is not None
     assert captured == expected
 
 
@@ -637,18 +706,21 @@ async def test_translate_docs_act__es_update_keeps_sentence_order(
     update_doc = partial(_capturing_es_update, captured=captured)
     monkeypatch.setattr(activities, "_update_docs_translation", update_doc)
     es_client = MockESClient([FR_DOC_1, FR_DOC_2])
+    config = TranslationConfig(sentence_batcher=sentence_batcher)
+    args = TranslationArgs(
+        project=TEST_PROJECT, target_language=DS_ENGLISH, config=config
+    )
     # When
     with translator.load_cm(
         source=DS_FRENCH, target=DS_ENGLISH, worker_config=worker_config
     ):
         n_translated = await translate_docs_act(
             batches,
-            project=TEST_PROJECT,
+            args=args,
             es_client=es_client,
             worker_config=worker_config,
             translator=translator,
             sentence_splitter=sentence_splitter,
-            sentence_batcher=sentence_batcher,
         )
     # Then
     assert n_translated == 2
@@ -676,6 +748,10 @@ async def test_translate_docs_act__es_update_docs_without_sentences(
     monkeypatch.setattr(activities, "_update_docs_translation", update_doc)
     es_client = MockESClient([FR_DOC_1, FR_DOC_2])
     progresses = []
+    config = TranslationConfig(sentence_batcher=sentence_batcher)
+    args = TranslationArgs(
+        project=TEST_PROJECT, target_language=DS_ENGLISH, config=config
+    )
 
     async def progress(p: float, *, force: bool = False) -> None:  # noqa: ARG001
         progresses.append(p)
@@ -686,12 +762,11 @@ async def test_translate_docs_act__es_update_docs_without_sentences(
     ):
         n_translated = await translate_docs_act(
             batches,
-            project=TEST_PROJECT,
+            args=args,
             es_client=es_client,
             worker_config=worker_config,
             translator=translator,
             sentence_splitter=sentence_splitter,
-            sentence_batcher=sentence_batcher,
             progress=progress,
         )
     # Then

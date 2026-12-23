@@ -12,6 +12,7 @@ with workflow.unsafe.imports_passed_through():
 
     from .activities import DocumentEmbedding, MarkdownExtract
     from .config import ExtractWorkerConfig
+    from .constants import DOC_EMBEDDING_WORKFLOW_NAME
     from .objects import (
         EmbeddingArgs,
         EmbeddingResponse,
@@ -70,7 +71,7 @@ class ExtractMarkdownContentWorkflow(WorkflowWithProgress):
         return sum(responses, start=MarkdownExtractResponse())
 
 
-@workflow.defn(name="extract.embed")
+@workflow.defn(name=DOC_EMBEDDING_WORKFLOW_NAME)
 class EmbedDocumentsWorkflow(WorkflowWithProgress):
     @workflow.run
     async def run(self, args: EmbeddingArgs) -> EmbeddingResponse:
@@ -112,7 +113,7 @@ class EmbedDocumentsWorkflow(WorkflowWithProgress):
         )
         n_indexed = await execute_activity(
             DocumentEmbedding.index_embeddings,
-            args=[res.chunks, res.n_chunks_by_doc, project, args.dim],
+            args=[res.chunks, res.n_chunks_by_doc, args],
             task_queue=TaskQueues.IO,
             timeouts=worker_config.timeouts.index_embeddings,
         )

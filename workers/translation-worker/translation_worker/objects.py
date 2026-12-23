@@ -7,6 +7,7 @@ from datashare_python.objects import (
     DatashareModel,
     IETFLanguage,
     Language,
+    ManifestEntry,
     TaskArgs,
 )
 from icij_common.es import (
@@ -20,6 +21,8 @@ from icij_common.es import (
 from icij_common.pydantic_utils import make_enum_discriminator, tagged_union
 from icij_common.registrable import RegistrableConfig
 from pydantic import Discriminator, Field, TypeAdapter
+
+from .constants import TRANSLATION_WORKER_NAME
 
 if TYPE_CHECKING:
     from argostranslate.sbd import ISentenceBoundaryDetectionModel
@@ -254,9 +257,16 @@ class TranslationConfig(DatashareModel):
 class TranslationArgs(TaskArgs):
     project: str
     docs: list[DocId] | DocumentSearchQuery | None = None
-    config: "TranslationConfig"
+    config: TranslationConfig = Field(default_factory=TranslationConfig)
     target_language: Language
     max_docs: int | None = Field(default=None, gt=0)
+
+    def as_fingerprint(self) -> dict[str, Any]:
+        fingerprint = self._as_fingerprint()
+        fingerprint.pop("docs", None)
+        fingerprint.pop("project", None)
+        fingerprint.pop("max_docs", None)
+        return fingerprint
 
     def as_query(self) -> dict[str, Any]:
         match self.docs:
@@ -272,3 +282,9 @@ class TranslationArgs(TaskArgs):
 
 class TranslationResponse(DatashareModel):
     n_translations: int = 0
+
+
+class TranslationManifestEntry(ManifestEntry):
+    @classmethod
+    def key(cls) -> str:
+        return TRANSLATION_WORKER_NAME

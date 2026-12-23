@@ -34,6 +34,7 @@ from datashare_python.utils import (
     paginate_md,
     reports_errors,
     to_raw_async_progress,
+    update_manifests,
 )
 from elasticsearch.helpers import async_bulk
 from icij_common.es import (
@@ -53,12 +54,14 @@ from icij_common.es import (
 )
 
 from extract_worker.constants import CHUNK_DOC_ID, CHUNK_EMBEDDING, CHUNK_INDEX
+from extract_worker.objects import DocEmbeddingManifestEntry
 
 from .config import EmbeddingWorkerConfig
 from .objects import (
     DocId,
     DocumentSearchQuery,
     EmbeddedChunk,
+    EmbeddingArgs,
     EmbeddingError,
     EmbeddingResponse,
     StructureArtifact,
@@ -300,15 +303,18 @@ async def index_embeddings_act(
     chunks_path: Path,
     n_chunks_by_doc: dict[DocId, int],
     *,
+    args: EmbeddingArgs,
+    paths: WorkerPaths,
     es_client: ESClient,
     index: str,
-    dim: int,
     bulk_size: int,
 ) -> int:
     chunks = (c async for c in async_read_jsonl_as(chunks_path, EmbeddedChunk))
-    n_indexed = await index_chunks(
-        chunks, es_client, index, n_chunks_by_doc, dim=dim, bulk_size=bulk_size
+    n_indexed, doc_ids = await index_chunks(
+        chunks, es_client, index, n_chunks_by_doc, dim=args.dim, bulk_size=bulk_size
     )
+    manifest_entry = DocEmbeddingManifestEntry.complete(args)
+    update_manifests(paths, doc_ids, project=args.project, entry=manifest_entry)
     logger.debug(
         "indexed %s chunks for %s docs in %s", n_indexed, len(n_chunks_by_doc), index
     )
@@ -323,9 +329,15 @@ async def index_chunks(
     *,
     dim: int,
     bulk_size: int,
-) -> int:
+) -> tuple[int, set[str]]:
     await ensure_embeddings_index(es_client, index, dim=dim)
-    actions = (_index_action(c, index) async for c in chunks)
+    doc_ids = set()
+    n_chunks = 0
+    actions = []
+    async for c in chunks:
+        actions.append(_index_action(c, index))
+        doc_ids.add(c.doc_id)
+        n_chunks += 1
     n_indexed, _ = await async_bulk(
         es_client,
         actions,
@@ -335,7 +347,7 @@ async def index_chunks(
         refresh="wait_for",
     )
     await _delete_stale_chunks(es_client, index, n_chunks_by_doc)
-    return n_indexed
+    return n_chunks, doc_ids
 
 
 async def _delete_stale_chunks(

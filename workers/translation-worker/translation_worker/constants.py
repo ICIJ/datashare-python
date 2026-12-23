@@ -1,8 +1,6 @@
 from enum import StrEnum
 from typing import Self
 
-from .objects import TranslationConfig, TranslationModel
-
 
 class TaskQueue(StrEnum):
     WORKFLOWS = "datashare.workflows"
@@ -11,7 +9,9 @@ class TaskQueue(StrEnum):
     C2TRANSLATE_INFERENCE = "translation.inference.c2translate"
 
     @classmethod
-    def inference_queue(cls, config: TranslationConfig) -> Self:
+    def inference_queue(cls, config: "TranslationConfig") -> Self:  # noqa: F821
+        from .objects import TranslationModel  # noqa: PLC0415
+
         model = config.translator.model.default
         match model:
             case TranslationModel.ARGOS:

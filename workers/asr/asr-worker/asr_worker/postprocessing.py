@@ -7,6 +7,7 @@ from typing import Protocol
 
 from caul_core import ASRResult, Postprocessor
 from caul_core import Error as CaulError
+from datashare_python.objects import WorkerPaths
 from datashare_python.types_ import SyncProgressRateHandler
 from datashare_python.utils import write_artifact
 
@@ -31,7 +32,7 @@ def postprocess_act(
     postprocessor: Postprocessor,
     args: ASRArgs,
     *,
-    artifacts_root: Path,
+    paths: WorkerPaths,
     event_loop: AbstractEventLoop | None = None,
     progress: SyncProgressRateHandler | None = None,
 ) -> tuple[DocRoutes, list[CaulError]]:
@@ -55,7 +56,7 @@ def postprocess_act(
                 doc_id=doc_id,
                 manifest_entry=manifest_entry,
             )
-            t_path = write_transcription(asr_result, artifact_factory, artifacts_root)
+            t_path = write_transcription(asr_result, artifact_factory, paths)
             logger.debug("wrote transcription for %s", t_path)
         if progress is not None and event_loop is not None:
             progress(i, event_loop)
@@ -63,10 +64,10 @@ def postprocess_act(
 
 
 def write_transcription(
-    asr_result: ASRResult, artifact_factory: ArtifactFactory, artifacts_root: Path
+    asr_result: ASRResult, artifact_factory: ArtifactFactory, paths: WorkerPaths
 ) -> Path:  # noqa: F821
     result = Transcription.from_asr_handler_result(asr_result)
     artifact_bytes = result.model_dump_json().encode()
     artifact = artifact_factory(artifact=artifact_bytes)
-    rel_path = write_artifact(artifacts_root, artifact)
+    rel_path = write_artifact(paths, artifact)
     return rel_path

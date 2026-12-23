@@ -5,6 +5,7 @@ from typing import Any
 from datashare_python.objects import (
     DatashareModel,
     ErrorReportWithPages,
+    ManifestEntry,
     ProcessedFile,
     ProcessingError,
     ProcessingReportWithPages,
@@ -22,6 +23,7 @@ from extract_worker.constants import (
     DEFAULT_EMBEDDING_DIM,
     DEFAULT_EMBEDDING_MODEL,
     DEFAULT_EMBEDDING_MODEL_REVISION,
+    DOC_EMBEDDING_WORKFLOW_NAME,
 )
 
 from .constants import CHUNK_DOC_ID, CHUNK_INDEX
@@ -36,9 +38,10 @@ class MarkdownExtractArgs(TaskArgs):
     docs: list[DocId] | DocumentSearchQuery | None
     config: PipelineConfig = Field(default_factory=PipelineBySize)
 
-    def as_manifest_task_input(self) -> dict[str, Any]:
-        as_entry = super().as_manifest_task_input()
+    def as_fingerprint(self) -> dict[str, Any]:
+        as_entry = super()._as_fingerprint()
         as_entry.pop("docs")
+        as_entry.pop("project")
         return as_entry
 
 
@@ -72,9 +75,10 @@ class EmbeddingArgs(TaskArgs):
     # embeddings are truncated to this size, it must match the index vector size
     dim: int = DEFAULT_EMBEDDING_DIM
 
-    def as_manifest_task_input(self) -> dict[str, Any]:
-        as_entry = super().as_manifest_task_input()
+    def as_fingerprint(self) -> dict[str, Any]:
+        as_entry = super()._as_fingerprint()
         as_entry.pop("docs")
+        as_entry.pop("project")
         return as_entry
 
 
@@ -129,3 +133,9 @@ class EmbedBatchResult(DatashareModel):
     chunks: Path
     n_chunks_by_doc: dict[DocId, int]
     response: EmbeddingResponse
+
+
+class DocEmbeddingManifestEntry(ManifestEntry):
+    @classmethod
+    def key(cls) -> str:
+        return DOC_EMBEDDING_WORKFLOW_NAME
