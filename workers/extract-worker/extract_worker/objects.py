@@ -135,5 +135,7 @@ class EmbedBatchResult(DatashareModel):
     response: EmbeddingResponse
 
 
-@ManifestEntry.register(DOC_EMBEDDING_WORKFLOW_NAME)
-class DocEmbeddingManifestEntry(ManifestEntry): ...
+class DocEmbeddingManifestEntry(ManifestEntry):
+    @classmethod
+    def key(cls) -> str:
+        return DOC_EMBEDDING_WORKFLOW_NAME

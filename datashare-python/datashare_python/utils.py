@@ -409,17 +409,16 @@ def artifacts_dir(doc_id: str, *, project: str) -> Path:
     return Path(project, safe_dir(doc_id), doc_id)
 
 
-def read_manifest_entry(
-    paths: WorkerPaths, entry_type: type[ManifestEntry], *, doc_id: str, project: str
-) -> ManifestEntry:
+def read_manifest_entry[M: ManifestEntry](
+    paths: WorkerPaths, entry_cls: type[M], *, doc_id: str, project: str
+) -> M:
     _, manifest = _read_manifest_backward_compatible(
         paths.artifacts, doc_id=doc_id, project=project
     )
-    key = entry_type.registered_name
+    key = entry_cls.key()
     manifest_entry = manifest.get(key)
     if manifest_entry is None:
-        raise ArtifactNotFound(doc_id, entry_type)
-    entry_cls = ManifestEntry.by_name(key)
+        raise ArtifactNotFound(doc_id, entry_cls)
     return entry_cls.model_validate(manifest_entry)
 
 
@@ -528,7 +527,7 @@ def _update_manifest(
         )
     except OSError as e:
         raise ManifestUpdateFailure(doc_id) from e
-    manifest[entry.registered_name] = as_dict
+    manifest[entry.key()] = as_dict
     manifest_path.parent.mkdir(exist_ok=True, parents=True)
     manifest_path.write_text(json.dumps(manifest))
 
@@ -539,21 +538,21 @@ def write_artifact(
     # TODO: WARNING many writers could write at the time, to avoid inconsistent
     #  states we should handle this somehow
     artifact_root = paths.artifacts
-    artifact_dir = artifact_root / artifacts_dir(
-        artifact.doc_id, project=artifact.project
-    )
-    artifact_dir.mkdir(exist_ok=True, parents=True)
-    artifact_path = artifact_dir / artifact.filename
+    doc_id = artifact.doc_id
+    project = artifact.project
     # We're using POSIX locks which are not exclusive to filedescriptors
     # but to processes, we hence have to ensure several threads from the same
     # Python process acquire the lock at the same time. We're using a python mutex lock
-    with artifact_lock(paths, lock_timeout_ms):
+    with artifact_lock(
+        paths, lock_timeout_ms, doc_id=doc_id, project=project
+    ) as artifact_dir:
+        artifact_path = artifact_dir / artifact.filename
         # Read the metadata first (things could go wrong here in case someone is reading
         # at the same time). We read in a backward compatible wat and write to that same
         # location. We don't take responsibility for migrating the data, the DS back
         # will do it
         manifest_path, manifest = _read_manifest_backward_compatible(
-            artifact_root, doc_id=artifact.doc_id, project=artifact.project
+            artifact_root, doc_id=doc_id, project=project
         )
         is_legacy = manifest_path.name == "metadata.json"
         # Pop the status key from the manifest before writing
@@ -572,8 +571,8 @@ def write_artifact(
             manifest_entry = artifact.manifest_entry
             _update_manifest(
                 artifact_root,
-                doc_id=artifact.doc_id,
-                project=artifact.project,
+                doc_id=doc_id,
+                project=project,
                 entry=manifest_entry,
             )
         return artifact_path.relative_to(artifact_root)
@@ -590,10 +589,12 @@ def _set_event() -> Generator[None, None, None]:
 
 @contextlib.contextmanager
 def artifact_lock(
-    paths: WorkerPaths, lock_timeout_ms: int
-) -> Generator[None, None, None]:
-    artifacts_dir = paths.artifacts
-    lock_path = artifacts_dir / f"{MANIFEST_JSON}.lock"
+    paths: WorkerPaths, lock_timeout_ms: int, *, doc_id: str, project: str
+) -> Generator[Path, None, None]:
+    artifact_root = paths.artifacts
+    artifact_dir = artifact_root / artifacts_dir(doc_id, project=project)
+    artifact_dir.mkdir(exist_ok=True, parents=True)
+    lock_path = artifact_dir / f"{MANIFEST_JSON}.lock"
     acquired = False
     fd = os.open(lock_path, os.O_CREAT | os.O_WRONLY)
     try:
@@ -607,7 +608,7 @@ def artifact_lock(
                     # TODO: we shouldn't block here, use asyncio instead
                     time.sleep(0.02)
                     continue
-                yield
+                yield artifact_dir
                 return
             msg = (
                 f"failed to acquire lock on {lock_path} in less than "

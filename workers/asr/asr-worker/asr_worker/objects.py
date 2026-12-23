@@ -27,9 +27,12 @@ DocumentSearchQuery = dict[str, Any]
 DocRoutes = dict[str | int, str]
 
 
-@ManifestEntry.register(ArtifactType.ASR_TRANSCRIPTION)
 class TranscriptionManifestEntry(ManifestEntry):
     confidence: float | None
+
+    @classmethod
+    def key(cls) -> str:
+        return ArtifactType.ASR_TRANSCRIPTION.value
 
 
 class TranscriptionArtifact(DocArtifact):

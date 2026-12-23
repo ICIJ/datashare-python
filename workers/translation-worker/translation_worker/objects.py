@@ -284,5 +284,7 @@ class TranslationResponse(DatashareModel):
     n_translations: int = 0
 
 
-@ManifestEntry.register(TRANSLATION_WORKER_NAME)
-class TranslationManifestEntry(ManifestEntry): ...
+class TranslationManifestEntry(ManifestEntry):
+    @classmethod
+    def key(cls) -> str:
+        return TRANSLATION_WORKER_NAME

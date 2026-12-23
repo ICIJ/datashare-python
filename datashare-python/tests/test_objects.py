@@ -22,6 +22,7 @@ from datashare_python.objects import (
     FilesystemPagination,
     ManifestEntry,
     Pages,
+    StructureManifestEntry,
     Task,
     TaskArgs,
     TaskState,
@@ -29,7 +30,10 @@ from datashare_python.objects import (
 )
 
 
-class MockedManifestEntry(ManifestEntry): ...
+class MockedManifestEntry(ManifestEntry):
+    @classmethod
+    def key(cls) -> str:
+        return "mocked"
 
 
 class MockedArgs(TaskArgs):
@@ -276,7 +280,6 @@ def test_datashare_languages() -> None:
 def test_manifest_entry_deser_backward_compatibility() -> None:
     # Given
     serialized = {
-        "@type": "structure",
         "status": "complete",
         "taskId": "some-tasks",
         "taskInput": {"project": TEST_PROJECT},
@@ -284,6 +287,6 @@ def test_manifest_entry_deser_backward_compatibility() -> None:
     }
     serialized = json.dumps(serialized)
     # When
-    deserialized = ManifestEntry.model_validate_json(serialized)
+    deserialized = StructureManifestEntry.model_validate_json(serialized)
     # Then
     assert isinstance(deserialized, ManifestEntry)

@@ -36,6 +36,7 @@ from datashare_python.utils import (
     activity_defn,
     activity_workdir,
     artifact_lock,
+    artifacts_dir,
     positional_args_only,
     write_artifact,
 )
@@ -153,8 +154,10 @@ class MockedArgs(TaskArgs):
         return self._as_fingerprint()
 
 
-@ManifestEntry.register("mocked")
-class MockedManifestEntry(ManifestEntry): ...
+class MockedManifestEntry(ManifestEntry):
+    @classmethod
+    def key(cls) -> str:
+        return "mocked"
 
 
 class MockedArtifact(DocArtifact):
@@ -342,26 +345,37 @@ def test_overwrite_artifact(tmp_path: Path) -> None:
     assert artifact_path.read_bytes() == b"second"
 
 
-def _acquire_lock(paths: WorkerPaths, timeout_ms: int) -> str:
-    with artifact_lock(paths, timeout_ms):
+def _acquire_lock(
+    paths: WorkerPaths, timeout_ms: int, *, doc_id: str, project: str
+) -> str:
+    with artifact_lock(paths, timeout_ms, doc_id=doc_id, project=project):
         return "acquired"
 
 
 def test_artifact_lock_file(tmp_path: Path) -> None:
     # Given
+    doc_id = "doc_id"
+    project = TEST_PROJECT
     timeout_ms = 100
     artifact_dir = Path(tmp_path)
     paths = WorkerPaths(
         artifacts=artifact_dir, filesystem=artifact_dir, workdir=artifact_dir
     )
-    lock_path = artifact_dir / f"{MANIFEST_JSON}.lock"
+    lock_path = (
+        paths.artifacts
+        / artifacts_dir(doc_id, project=project)
+        / f"{MANIFEST_JSON}.lock"
+    )
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(lock_path, os.O_CREAT | os.O_WRONLY)
     # The file lock is a POSIX file lock and doesn't work intra process
     pool = ProcessPoolExecutor(max_workers=1)
     # When
     with pool:
         fcntl.lockf(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        f = pool.submit(_acquire_lock, paths, timeout_ms)
+        f = pool.submit(
+            _acquire_lock, paths, timeout_ms, doc_id=doc_id, project=project
+        )
     # Then
     expected = "failed to acquire lock"
     with pytest.raises(TimeoutError, match=expected):
@@ -371,10 +385,12 @@ def test_artifact_lock_file(tmp_path: Path) -> None:
 def test_artifact_lock_file_is_freed(tmp_path: Path) -> None:
     # When
     timeout_ms = 100
+    doc_id = "doc_id"
+    project = TEST_PROJECT
     mocked_paths = WorkerPaths(
         filesystem=Path(""), artifacts=tmp_path, workdir=Path("")
     )
-    with artifact_lock(mocked_paths, timeout_ms):
+    with artifact_lock(mocked_paths, timeout_ms, doc_id=doc_id, project=project):
         pass
     # Then
     lock_path = mocked_paths.artifacts / f"{MANIFEST_JSON}.lock"
@@ -382,9 +398,9 @@ def test_artifact_lock_file_is_freed(tmp_path: Path) -> None:
 
 
 async def _sleep_with_lock(
-    sleep_s: int, artifact_dir: Path, *, timeout_ms: int
+    sleep_s: int, paths: WorkerPaths, *, timeout_ms: int, doc_id: str, project: str
 ) -> None:
-    with artifact_lock(artifact_dir, timeout_ms):
+    with artifact_lock(paths, timeout_ms, doc_id=doc_id, project=project):
         await asyncio.sleep(sleep_s)
 
 
@@ -392,9 +408,16 @@ async def test_artifact_lock_in_process(tmp_path: Path) -> None:
     # Given
     sleep_s = 1
     timeout_ms = 100
-    artifact_dir = Path(tmp_path)
+    doc_id = "doc_id"
+    paths = WorkerPaths(
+        artifacts=Path(tmp_path), workdir=Path("workdir"), filesystem=Path("filesystem")
+    )
     # When
-    asyncio.create_task(_sleep_with_lock(sleep_s, artifact_dir, timeout_ms=timeout_ms))
+    asyncio.create_task(
+        _sleep_with_lock(
+            sleep_s, paths, timeout_ms=timeout_ms, doc_id=doc_id, project=TEST_PROJECT
+        )
+    )
     # Then
     completed_without_timeout = _LOCKED.wait(sleep_s / 2)
     assert not completed_without_timeout

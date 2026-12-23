@@ -49,7 +49,7 @@ class ArtifactNotFound(DatashareError):
     ):
         match artifact_type:
             case type() if issubclass(artifact_type, ManifestEntry):
-                name = artifact_type.registered_name
+                name = artifact_type.key()
             case type() if issubclass(artifact_type, DocArtifact):
                 name = artifact_type.type
             case ArtifactType():

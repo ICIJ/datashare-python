@@ -247,8 +247,10 @@ class PreprocessingBatches(BaseModel):
     pdfs: Batches
 
 
-@ManifestEntry.register(ArtifactType.PASSPORTS)
-class PassportManifestEntry(ManifestEntry): ...
+class PassportManifestEntry(ManifestEntry):
+    @classmethod
+    def key(cls) -> str:
+        return ArtifactType.PASSPORTS.value
 
 
 class PassportArtifact(DocArtifact):
