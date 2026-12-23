@@ -513,10 +513,9 @@ def update_manifests(
         except ManifestUpdateFailure as e:
             failures.append(e)
     if failures:
-        failure_ids = tuple(f.id for f in failures)
-        raise ExceptionGroup(
-            f"failed to update manifest for docs {doc_ids}", failure_ids
-        )
+        failed_ids = [f.doc_id for f in failures]
+        msg = f"failed to update manifest for docs {failed_ids}"
+        raise ExceptionGroup(msg, failures)
 
 
 def _update_manifest(
